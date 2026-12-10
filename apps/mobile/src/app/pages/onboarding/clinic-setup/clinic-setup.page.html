@@ -1,0 +1,13 @@
+<ion-content [fullscreen]="true" class="setup-content">
+  <div class="setup-wrap">
+    <h1 class="setup-title">Clinic Setup</h1>
+    @for (c of clinics(); track c.id) {
+    <div class="setup-card">
+      <strong>{{ c.name }}</strong>
+      <span>{{ c.city }}</span>
+    </div>
+    } @empty {
+    <div class="empty-card">No clinics configured yet.</div>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,38 @@
+<ion-content [fullscreen]="true" class="rx-content">
+  <div class="rx-wrap">
+    <h1 class="rx-title">Digital Prescription</h1>
+
+    @if (isLoading()) {
+    <div class="state-box"><ion-spinner name="crescent" /></div>
+    } @else if (errorMessage()) {
+    <div class="state-box state-box--error">{{ errorMessage() }}</div>
+    } @else {
+    <div class="rx-card">
+      <div class="rx-card__head">
+        <div>
+          <strong>{{ clinicName() }}</strong>
+          <div>{{ doctorName() }}</div>
+        </div>
+        <span class="token-pill">#{{ tokenNumber() }}</span>
+      </div>
+
+      <div class="rx-patient">Patient: <strong>{{ patientName() }}</strong></div>
+
+      @if (medications().length === 0 && !notes()) {
+      <div class="empty-rx">Prescription has not been issued yet.</div>
+      } @else { @if (notes()) {
+      <p class="rx-notes">{{ notes() }}</p>
+      }
+      <div class="med-list">
+        @for (med of medications(); track med.name) {
+        <div class="med-row">
+          <strong>{{ med.name }}</strong>
+          <span>{{ med.dosage }} • {{ med.duration }}</span>
+        </div>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+</ion-content>

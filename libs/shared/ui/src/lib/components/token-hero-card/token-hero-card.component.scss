@@ -1,0 +1,191 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: var(--med-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  // Luminous Radial Halo
+  &__halo {
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--med-primary-soft) 0%, rgba(0, 0, 0, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+    transition: background 0.4s ease;
+  }
+
+  // Header Row
+  &__header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--med-text-secondary);
+  }
+
+  &__clinic {
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  &__room-badge {
+    padding: 3px 10px;
+    background-color: var(--med-surface-elevated);
+    border: 1px solid var(--med-border);
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--med-text-primary);
+  }
+
+  // Body
+  &__body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  &__label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--med-text-muted);
+    text-transform: uppercase;
+  }
+
+  &__number {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 72px;
+    color: var(--med-text-primary);
+    letter-spacing: -1px;
+    margin: 4px 0;
+  }
+
+  &__booking-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--med-text-muted);
+    background-color: var(--med-surface-elevated);
+    border: 1px solid var(--med-border);
+    padding: 4px 10px;
+    border-radius: 9999px;
+    letter-spacing: 0.3px;
+  }
+
+  &__badge-row {
+    margin-top: 4px;
+  }
+
+  // Footer Row
+  &__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid var(--med-border);
+  }
+
+  &__doctor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--med-text-primary);
+  }
+
+  &__doctor-icon {
+    font-size: 18px;
+  }
+
+  &__wait {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  &__wait-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--med-text-muted);
+  }
+
+  &__wait-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--med-emerald);
+  }
+
+  // Serving State (Green Halo & Vibrant Emerald Accent)
+  &--serving {
+    border-color: var(--med-emerald);
+
+    .hero-card__halo {
+      background: radial-gradient(circle, var(--med-emerald-soft) 0%, rgba(0, 0, 0, 0) 75%);
+    }
+
+    .hero-card__number {
+      color: var(--med-emerald);
+    }
+  }
+
+  // Amber Alert State (Warm Pulse Halo for 3-Patient Alert)
+  &--amber-alert {
+    border-color: var(--med-amber);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.2);
+
+    .hero-card__halo {
+      background: radial-gradient(circle, var(--med-amber-soft) 0%, rgba(0, 0, 0, 0) 75%);
+    }
+
+    .hero-card__number {
+      color: var(--med-amber);
+    }
+
+    .hero-card__wait-value {
+      color: var(--med-amber);
+    }
+  }
+
+  // Held State
+  &--held {
+    border-color: var(--med-rose);
+
+    .hero-card__number {
+      color: var(--med-text-muted);
+      opacity: 0.7;
+    }
+  }
+}

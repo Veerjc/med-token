@@ -200,9 +200,10 @@ model User {
   avatarUrl      String?
   gender         Gender?
   dateOfBirth    DateTime?          @db.Date
-  role           UserRole           @default(PATIENT)
-  isActive       Boolean            @default(true)
-  createdAt      DateTime           @default(now())
+  role               UserRole           @default(PATIENT)
+  isActive           Boolean            @default(true)
+  mustChangePassword Boolean            @default(false)
+  createdAt          DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
   organization      Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)

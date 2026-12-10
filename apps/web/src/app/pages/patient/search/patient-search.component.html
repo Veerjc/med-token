@@ -1,0 +1,118 @@
+<main class="search-page">
+  <div class="search-container">
+    <!-- Header with Geolocation & Theme Switcher -->
+    <header class="search-header">
+      <div class="search-header__location">
+        <span class="search-header__pin" aria-hidden="true">📍</span>
+        <span class="search-header__city">{{ selectedCity() }}</span>
+      </div>
+    </header>
+
+    <!-- Search Input Bar -->
+    <div class="search-bar">
+      <span class="search-bar__icon" aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        class="search-bar__input"
+        placeholder="Search doctor, specialty, or clinic..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchInput($event)"
+        aria-label="Search doctors"
+      />
+    </div>
+
+    <!-- 1-Tap Specialty Category Carousel -->
+    <div class="specialty-carousel" role="toolbar" aria-label="Medical Specialties">
+      @for (spec of specialties; track spec.id) {
+        <button
+          type="button"
+          class="spec-chip"
+          [class.spec-chip--active]="selectedSpecialty() === spec.id"
+          (click)="toggleSpecialty(spec.id)"
+        >
+          <span class="spec-chip__icon">{{ spec.icon }}</span>
+          <span class="spec-chip__label">{{ spec.label }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- Live Status Quick Filters -->
+    <div class="filters-row">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.filter-pill--active]="filterLiveOnly()"
+        (click)="toggleLiveFilter()"
+      >
+        <span>🟢 Live OPD Now</span>
+      </button>
+      <span class="results-count">
+        {{ filteredDoctors().length }}
+        {{ filteredDoctors().length === 1 ? 'Doctor' : 'Doctors' }} Found
+      </span>
+    </div>
+
+    <!-- Doctors Result Cards List -->
+    <div class="doctors-list">
+      @for (doc of filteredDoctors(); track doc.id) {
+        <article class="doctor-card">
+          <!-- Card Top: Doctor Info -->
+          <div class="doctor-card__top">
+            <div class="doctor-card__avatar-col">
+              <div class="doctor-card__avatar">👨‍⚕️</div>
+              <span
+                class="doctor-card__status-halo"
+                [class.doctor-card__status-halo--live]="doc.sessionStatus === 'OPD_STARTED'"
+                [class.doctor-card__status-halo--break]="doc.sessionStatus === 'LUNCH_BREAK'"
+                aria-hidden="true"
+              >
+              </span>
+            </div>
+
+            <div class="doctor-card__info-col">
+              <h2 class="doctor-card__name">{{ doc.name }}</h2>
+              <span class="doctor-card__specialty">
+                {{ doc.specialty }} • {{ doc.experienceYears }}y exp
+              </span>
+              <span class="doctor-card__clinic">
+                🏥 {{ doc.clinicName }} • {{ doc.clinicAddress }} ({{ doc.distanceKm }} km)
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Middle: Live Queue Snapshot -->
+          <div class="doctor-card__queue-snapshot">
+            <div class="doctor-card__telemetry">
+              <span class="doctor-card__serving">
+                Now Serving: <strong>#{{ doc.servingToken }}</strong>
+              </span>
+              <span class="doctor-card__waiting"> • {{ doc.waitingCount }} Waiting </span>
+            </div>
+            <med-wait-time-pill
+              [waitMins]="doc.estimatedWaitMins"
+              [sessionStatus]="doc.sessionStatus"
+              [compact]="true"
+            >
+            </med-wait-time-pill>
+          </div>
+
+          <!-- Card Bottom: Fee & Booking Action -->
+          <div class="doctor-card__bottom">
+            <div class="doctor-card__fee">
+              <span class="doctor-card__fee-label">Consultation</span>
+              <span class="doctor-card__fee-value">₹{{ doc.consultationFee }}</span>
+            </div>
+            <button type="button" class="doctor-card__book-btn" (click)="bookDoctor(doc.slug)">
+              <span>Book Token ➔</span>
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="no-results">
+          <span class="no-results__icon">🩺</span>
+          <p class="no-results__text">No doctors found matching your criteria.</p>
+        </div>
+      }
+    </div>
+  </div>
+</main>

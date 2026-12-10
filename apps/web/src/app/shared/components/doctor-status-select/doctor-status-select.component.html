@@ -1,0 +1,70 @@
+<div class="status-dropdown">
+  <button
+    type="button"
+    class="status-trigger"
+    [class.status-trigger--active]="selectedOption().tone === 'active'"
+    [class.status-trigger--break]="selectedOption().tone === 'break'"
+    [class.status-trigger--rounds]="selectedOption().tone === 'rounds'"
+    [class.status-trigger--emergency]="selectedOption().tone === 'emergency'"
+    (click)="toggleOpen()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+  >
+    <span class="status-trigger__content">
+      <span class="status-trigger__icon" aria-hidden="true">{{ selectedOption().icon }}</span>
+      <span class="status-trigger__label">{{ selectedOption().label }}</span>
+    </span>
+    <svg
+      class="status-trigger__chevron"
+      [class.status-trigger__chevron--open]="isOpen()"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  </button>
+
+  @if (isOpen()) {
+    <div class="status-menu" role="listbox" [attr.aria-activedescendant]="status()">
+      @for (opt of options; track opt.value) {
+        <button
+          type="button"
+          class="status-option"
+          [class.status-option--selected]="opt.value === status()"
+          [id]="opt.value"
+          role="option"
+          [attr.aria-selected]="opt.value === status()"
+          (click)="selectOption(opt.value)"
+        >
+          <span class="status-option__left">
+            <span class="status-option__icon" aria-hidden="true">{{ opt.icon }}</span>
+            <span class="status-option__label">{{ opt.label }}</span>
+          </span>
+          @if (opt.value === status()) {
+            <svg
+              class="status-option__check"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,934 @@
+<div class="directory-page">
+  <div class="directory-container">
+    <!-- 1. HEADER & TOP ACTIONS -->
+    <header class="directory-header">
+      <div class="header-titles">
+        <span class="header-tag">SUPER ADMIN CONTROL PANEL</span>
+        <h1 class="header-title">Master Multi-Tenant Directory</h1>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-action-btn"
+          (click)="loadDirectory()"
+          title="Refresh live data"
+          aria-label="Refresh live data"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-action-btn"
+          (click)="exportMasterJson()"
+          title="Export Master JSON"
+          aria-label="Export Master JSON"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    @if (isLoading()) {
+      <div class="directory-status-banner">Loading live directory from backend...</div>
+    }
+    @if (loadError()) {
+      <div class="directory-status-banner directory-status-banner--error">
+        <span>{{ loadError() }}</span>
+        <button type="button" class="action-btn action-btn--export" (click)="loadDirectory()">
+          Retry
+        </button>
+      </div>
+    }
+
+    <!-- 2. 5-METRIC KPI STRIP -->
+    <section class="kpi-strip">
+      <button
+        type="button"
+        class="kpi-card"
+        [class.kpi-card--active]="activeTab() === 'ORGANIZATIONS'"
+        (click)="setTab('ORGANIZATIONS')"
+      >
+        <span class="kpi-lbl">Organizations</span>
+        <span class="kpi-val">{{ kpis().organizations }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="kpi-card"
+        [class.kpi-card--active]="activeTab() === 'CLINICS'"
+        (click)="setTab('CLINICS')"
+      >
+        <span class="kpi-lbl">Clinics & Branches</span>
+        <span class="kpi-val">{{ kpis().clinics }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="kpi-card"
+        [class.kpi-card--active]="activeTab() === 'DOCTORS'"
+        (click)="setTab('DOCTORS')"
+      >
+        <span class="kpi-lbl">Active Doctors</span>
+        <span class="kpi-val">{{ kpis().doctors }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="kpi-card"
+        [class.kpi-card--active]="activeTab() === 'PATIENTS'"
+        (click)="setTab('PATIENTS')"
+      >
+        <span class="kpi-lbl">Patients Tracked</span>
+        <span class="kpi-val">{{ kpis().patients }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="kpi-card"
+        [class.kpi-card--active]="activeTab() === 'STAFF'"
+        (click)="setTab('STAFF')"
+      >
+        <span class="kpi-lbl">Reception Staff</span>
+        <span class="kpi-val">{{ kpis().staff }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="kpi-card"
+        [class.kpi-card--active]="activeTab() === 'PARTNERS'"
+        (click)="setTab('PARTNERS')"
+      >
+        <span class="kpi-lbl">Onboarding Partners</span>
+        <span class="kpi-val">{{ kpis().partners }}</span>
+      </button>
+    </section>
+
+    <!-- 3. SEARCH & GLOBAL FILTER BAR -->
+    <section class="toolbar">
+      <div class="search-box">
+        <svg
+          class="search-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by name, phone, email, slug, id..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+        @if (searchQuery()) {
+          <button type="button" class="clear-btn" (click)="searchQuery.set('')">×</button>
+        }
+      </div>
+
+      <!-- Tabs Row -->
+      <div class="tabs-row">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'ORGANIZATIONS'"
+          (click)="setTab('ORGANIZATIONS')"
+        >
+          Organizations
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'CLINICS'"
+          (click)="setTab('CLINICS')"
+        >
+          Clinics
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'DOCTORS'"
+          (click)="setTab('DOCTORS')"
+        >
+          Doctors
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'PATIENTS'"
+          (click)="setTab('PATIENTS')"
+        >
+          Patients
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'STAFF'"
+          (click)="setTab('STAFF')"
+        >
+          Staff
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'PARTNERS'"
+          (click)="setTab('PARTNERS')"
+        >
+          Onboarding Partners
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.tab-btn--active]="activeTab() === 'TREE'"
+          (click)="setTab('TREE')"
+        >
+          Hierarchy Tree
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. TABBED DATA CONTENT -->
+    <main class="table-card">
+      @if (activeTab() !== 'TREE') {
+        <div class="crud-toolbar">
+          <div class="crud-actions">
+            <button type="button" class="action-btn action-btn--add" (click)="openCreateModal()">
+              + Create
+            </button>
+            <button
+              type="button"
+              class="action-btn action-btn--export"
+              [disabled]="!canEditSelected()"
+              (click)="openEditModal()"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              class="action-btn action-btn--danger"
+              [disabled]="!canDeleteSelected()"
+              (click)="deleteSelected()"
+            >
+              Delete ({{ selectedIds().length }})
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- TAB 1-6: AG Grid Master Directory -->
+      @if (activeTab() !== 'TREE') {
+        <med-data-grid
+          [rowData]="activeGridRows()"
+          [columnDefs]="activeColumnDefs()"
+          [multiSelect]="true"
+          (selectionChanged)="onGridSelectionChanged($event)"
+          (cellClicked)="onGridCellClicked($event)"
+        />
+      }
+
+      <!-- TAB 6: Master Hierarchy Tree -->
+      @if (activeTab() === 'TREE') {
+        <div class="tree-toolbar">
+          <div class="tree-summary">
+            <span class="tree-summary__item">
+              <svg
+                class="tree-summary__icon tree-summary__icon--org"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <path d="M9 22v-4h6v4" />
+                <path d="M8 6h.01" />
+                <path d="M16 6h.01" />
+                <path d="M12 6h.01" />
+                <path d="M12 10h.01" />
+                <path d="M12 14h.01" />
+                <path d="M16 10h.01" />
+                <path d="M16 14h.01" />
+                <path d="M8 10h.01" />
+                <path d="M8 14h.01" />
+              </svg>
+              <strong>{{ organizations().length }}</strong> Orgs
+            </span>
+            <span class="tree-summary__item">
+              <svg
+                class="tree-summary__icon tree-summary__icon--clinic"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 21h18" />
+                <path d="M5 21V7l8-4v18" />
+                <path d="M19 21V11l-6-4" />
+                <path d="M9 9v.01" />
+                <path d="M9 12v.01" />
+                <path d="M9 15v.01" />
+                <path d="M9 18v.01" />
+              </svg>
+              <strong>{{ clinics().length }}</strong> Clinics
+            </span>
+            <span class="tree-summary__item">
+              <svg
+                class="tree-summary__icon tree-summary__icon--doc"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <strong>{{ doctors().length }}</strong> Doctors
+            </span>
+            <span class="tree-summary__item">
+              <svg
+                class="tree-summary__icon tree-summary__icon--staff"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <strong>{{ staff().length }}</strong> Staff
+            </span>
+          </div>
+          <div class="tree-controls">
+            <button type="button" class="tree-ctrl-btn" (click)="expandAllTree()">
+              Expand All
+            </button>
+            <button type="button" class="tree-ctrl-btn" (click)="collapseAllTree()">
+              Collapse All
+            </button>
+          </div>
+        </div>
+
+        <div class="tree-view">
+          @for (org of organizations(); track org.id) {
+            <div class="tree-branch">
+              <div class="tree-row tree-row--org">
+                <button
+                  type="button"
+                  class="tree-toggle-btn"
+                  (click)="toggleTreeNode(org.id)"
+                  [attr.aria-expanded]="isTreeNodeExpanded(org.id)"
+                  [attr.aria-label]="'Toggle ' + org.name"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    [style.transform]="
+                      isTreeNodeExpanded(org.id) ? 'rotate(90deg)' : 'rotate(0deg)'
+                    "
+                    style="transition: transform 0.15s ease"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+                <span class="tree-type-pill tree-type-pill--org">ORG</span>
+                <strong class="tree-node-title">{{ org.name }}</strong>
+                <span class="tree-node-meta">{{ org.model }} • Admin: {{ org.adminName }}</span>
+                <span class="tree-node-count">{{ clinicsForOrg(org.id).length }} Clinics</span>
+              </div>
+
+              @if (isTreeNodeExpanded(org.id)) {
+                <div class="tree-children">
+                  @for (c of clinicsForOrg(org.id); track c.id) {
+                    <div class="tree-branch">
+                      <div class="tree-row tree-row--clinic">
+                        <button
+                          type="button"
+                          class="tree-toggle-btn"
+                          (click)="toggleTreeNode(c.id)"
+                          [attr.aria-expanded]="isTreeNodeExpanded(c.id)"
+                          [attr.aria-label]="'Toggle ' + c.name"
+                        >
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            [style.transform]="
+                              isTreeNodeExpanded(c.id) ? 'rotate(90deg)' : 'rotate(0deg)'
+                            "
+                            style="transition: transform 0.15s ease"
+                          >
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </button>
+                        <span class="tree-type-pill tree-type-pill--clinic">CLINIC</span>
+                        <strong class="tree-node-title">{{ c.name }}</strong>
+                        <span class="tree-node-meta">{{ c.city }} • /qr/{{ c.slug }}</span>
+                        <span class="tree-node-count"
+                          >{{ doctorsForClinic(c.name).length }} Docs •
+                          {{ staffForClinic(c.name).length }} Staff</span
+                        >
+                      </div>
+
+                      @if (isTreeNodeExpanded(c.id)) {
+                        <div class="tree-children">
+                          @for (doc of doctorsForClinic(c.name); track doc.id) {
+                            <div class="tree-row tree-row--leaf">
+                              <span class="tree-type-pill tree-type-pill--doc">DOCTOR</span>
+                              <span class="tree-node-title">{{ doc.name }}</span>
+                              <span class="tree-node-meta"
+                                >{{ doc.specialty }} • Fee ₹{{ doc.consultationFee }}</span
+                              >
+                            </div>
+                          }
+                          @for (s of staffForClinic(c.name); track s.id) {
+                            <div class="tree-row tree-row--leaf">
+                              <span class="tree-type-pill tree-type-pill--staff">STAFF</span>
+                              <span class="tree-node-title">{{ s.name }}</span>
+                              <span class="tree-node-meta">{{ s.phone }} • {{ s.desk }}</span>
+                            </div>
+                          }
+                          @if (
+                            doctorsForClinic(c.name).length === 0 &&
+                            staffForClinic(c.name).length === 0
+                          ) {
+                            <div class="tree-empty-leaf">No doctors or staff assigned yet.</div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  } @empty {
+                    <div class="tree-empty-leaf">No clinics under this organization yet.</div>
+                  }
+                </div>
+              }
+            </div>
+          } @empty {
+            <div class="tree-empty-leaf">No organizations found.</div>
+          }
+        </div>
+      }
+    </main>
+
+    <!-- 5. SLIDE-OVER ENTITY INSPECTOR DRAWER -->
+    @if (isInspectorOpen()) {
+      <div class="inspector-overlay">
+        <div class="inspector-panel">
+          <header class="inspector-header">
+            <h2 class="inspector-title">🔍 Entity Inspector & Raw JSON</h2>
+            <button type="button" class="close-inspector-btn" (click)="closeInspector()">✕</button>
+          </header>
+
+          <main class="inspector-body">
+            <div class="json-code-card">
+              <pre class="json-text">{{ inspectedEntity() | json }}</pre>
+            </div>
+          </main>
+
+          <footer class="inspector-footer">
+            <button type="button" class="copy-btn" (click)="copyJson()">
+              {{ isCopied() ? '✓ Copied to Clipboard!' : '📋 Copy Raw JSON' }}
+            </button>
+          </footer>
+        </div>
+      </div>
+    }
+
+    <!-- 7. CREATE ONBOARDING PARTNER MODAL -->
+    <!-- 7. CONTEXTUAL CREATE / EDIT ENTITY MODAL -->
+    @if (isEntityModalOpen()) {
+      <div class="modal-overlay">
+        <div class="modal-box">
+          <h3 class="modal-title">
+            {{ entityModalMode() === 'CREATE' ? 'Create' : 'Edit' }} {{ activeTab() | titlecase }}
+          </h3>
+
+          @if (entityFormError()) {
+            <div class="directory-status-banner directory-status-banner--error">
+              {{ entityFormError() }}
+            </div>
+          }
+
+          @if (createdEntityTempPassword()) {
+            <div class="directory-status-banner">
+              Created! Temporary Password:
+              <strong>{{ createdEntityTempPassword() }}</strong>
+              (Share with user for first-time login)
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn--submit" (click)="closeEntityModal()">
+                Done
+              </button>
+            </div>
+          } @else {
+            <div class="modal-form">
+              <div class="form-group">
+                <label class="form-lbl" for="entity-name-input">Name</label>
+                <input
+                  id="entity-name-input"
+                  type="text"
+                  class="form-input"
+                  [ngModel]="formName()"
+                  (ngModelChange)="formName.set($event)"
+                />
+              </div>
+
+              @if (activeTab() === 'ORGANIZATIONS') {
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-slug-input"
+                    >Organization Slug (Auto-ID)</label
+                  >
+                  <input
+                    id="entity-slug-input"
+                    type="text"
+                    class="form-input form-input--disabled"
+                    [ngModel]="formSlug()"
+                    [disabled]="true"
+                    placeholder="Auto-assigned from Org ID"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-model-select">Facility Model</label>
+                  <select
+                    id="entity-model-select"
+                    class="form-input"
+                    [ngModel]="formModel()"
+                    (ngModelChange)="formModel.set($event)"
+                  >
+                    <option value="SOLO_CLINIC">Solo Clinic</option>
+                    <option value="POLYCLINIC">Polyclinic</option>
+                    <option value="HOSPITAL">Hospital</option>
+                  </select>
+                </div>
+                @if (entityModalMode() === 'CREATE') {
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-phone-input">Contact Phone (E.164)</label>
+                    <input
+                      id="entity-phone-input"
+                      type="tel"
+                      class="form-input"
+                      [ngModel]="formPhone()"
+                      (ngModelChange)="formPhone.set($event)"
+                      placeholder="+919876543210"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-email-input">Contact Email</label>
+                    <input
+                      id="entity-email-input"
+                      type="email"
+                      class="form-input"
+                      [ngModel]="formEmail()"
+                      (ngModelChange)="formEmail.set($event)"
+                    />
+                  </div>
+                }
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-ref-input"
+                    >Referral Code <span class="form-lbl__optional">(Optional)</span></label
+                  >
+                  <input
+                    id="entity-ref-input"
+                    type="text"
+                    class="form-input"
+                    [ngModel]="formReferralCode()"
+                    (ngModelChange)="formReferralCode.set($event)"
+                  />
+                </div>
+              }
+
+              @if (activeTab() === 'CLINICS') {
+                @if (entityModalMode() === 'CREATE') {
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-org-select">Parent Organization</label>
+                    <select
+                      id="entity-org-select"
+                      class="form-input"
+                      [ngModel]="formOrgId()"
+                      (ngModelChange)="formOrgId.set($event)"
+                    >
+                      @for (org of organizations(); track org.id) {
+                        <option [value]="org.id">{{ org.name }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-clinic-slug">Clinic QR Slug (Auto-ID)</label>
+                  <input
+                    id="entity-clinic-slug"
+                    type="text"
+                    class="form-input form-input--disabled"
+                    [ngModel]="formSlug()"
+                    [disabled]="true"
+                    placeholder="Auto-assigned from Clinic ID"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-city-input">City</label>
+                  <input
+                    id="entity-city-input"
+                    type="text"
+                    class="form-input"
+                    [ngModel]="formCity()"
+                    (ngModelChange)="formCity.set($event)"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-address-input">Address</label>
+                  <input
+                    id="entity-address-input"
+                    type="text"
+                    class="form-input"
+                    [ngModel]="formAddress()"
+                    (ngModelChange)="formAddress.set($event)"
+                  />
+                </div>
+              }
+
+              @if (activeTab() === 'DOCTORS') {
+                @if (entityModalMode() === 'CREATE') {
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-doc-clinic">Clinic</label>
+                    <select
+                      id="entity-doc-clinic"
+                      class="form-input"
+                      [ngModel]="formClinicId()"
+                      (ngModelChange)="formClinicId.set($event)"
+                    >
+                      @for (c of clinics(); track c.id) {
+                        <option [value]="c.id">{{ c.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-doc-phone">Phone (E.164)</label>
+                    <input
+                      id="entity-doc-phone"
+                      type="tel"
+                      class="form-input"
+                      [ngModel]="formPhone()"
+                      (ngModelChange)="formPhone.set($event)"
+                      placeholder="+919876543210"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-doc-email">Email</label>
+                    <input
+                      id="entity-doc-email"
+                      type="email"
+                      class="form-input"
+                      [ngModel]="formEmail()"
+                      (ngModelChange)="formEmail.set($event)"
+                    />
+                  </div>
+                }
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-doc-spec">Specialization</label>
+                  <input
+                    id="entity-doc-spec"
+                    type="text"
+                    class="form-input"
+                    [ngModel]="formSpecialty()"
+                    (ngModelChange)="formSpecialty.set($event)"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-doc-slug">Doctor QR Slug (Auto-ID)</label>
+                  <input
+                    id="entity-doc-slug"
+                    type="text"
+                    class="form-input form-input--disabled"
+                    [ngModel]="formSlug()"
+                    [disabled]="true"
+                    placeholder="Auto-assigned from Doctor ID"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-doc-fee">Consultation Fee (₹)</label>
+                  <input
+                    id="entity-doc-fee"
+                    type="number"
+                    class="form-input"
+                    [ngModel]="formFee()"
+                    (ngModelChange)="formFee.set($event)"
+                  />
+                </div>
+              }
+
+              @if (activeTab() === 'PATIENTS' || activeTab() === 'STAFF') {
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-user-phone">Phone (E.164)</label>
+                  <input
+                    id="entity-user-phone"
+                    type="tel"
+                    class="form-input"
+                    [ngModel]="formPhone()"
+                    (ngModelChange)="formPhone.set($event)"
+                    placeholder="+919876543210"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-lbl" for="entity-user-email">Email</label>
+                  <input
+                    id="entity-user-email"
+                    type="email"
+                    class="form-input"
+                    [ngModel]="formEmail()"
+                    (ngModelChange)="formEmail.set($event)"
+                  />
+                </div>
+                @if (activeTab() === 'STAFF' && entityModalMode() === 'CREATE') {
+                  <div class="form-group">
+                    <label class="form-lbl" for="entity-staff-clinic">Assigned Clinic</label>
+                    <select
+                      id="entity-staff-clinic"
+                      class="form-input"
+                      [ngModel]="formClinicId()"
+                      (ngModelChange)="formClinicId.set($event)"
+                    >
+                      @for (c of clinics(); track c.id) {
+                        <option [value]="c.id">{{ c.name }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+              }
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn--cancel" (click)="closeEntityModal()">
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="btn btn--submit"
+                [disabled]="isSavingEntity()"
+                (click)="saveEntityModal()"
+              >
+                {{
+                  isSavingEntity()
+                    ? 'Saving...'
+                    : entityModalMode() === 'CREATE'
+                      ? 'Create'
+                      : 'Save Changes'
+                }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- 8. CREATE ONBOARDING PARTNER MODAL -->
+    @if (isPartnerModalOpen()) {
+      <div class="modal-overlay">
+        <div class="modal-box">
+          <h3 class="modal-title">Create Onboarding Partner</h3>
+
+          @if (partnerModalError()) {
+            <div class="directory-status-banner directory-status-banner--error">
+              {{ partnerModalError() }}
+            </div>
+          }
+
+          @if (createdPartnerReferralCode()) {
+            <div class="directory-status-banner">
+              Partner Created! Referral Code:
+              <strong>{{ createdPartnerReferralCode() }}</strong>
+              @if (createdPartnerTempPassword()) {
+                <span>
+                  | Temp Password: <strong>{{ createdPartnerTempPassword() }}</strong></span
+                >
+              }
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn--submit" (click)="closePartnerModal()">
+                Done
+              </button>
+            </div>
+          } @else {
+            <div class="modal-form">
+              <div class="form-group">
+                <label class="form-lbl" for="partner-name-input">Partner Full Name</label>
+                <input
+                  id="partner-name-input"
+                  type="text"
+                  class="form-input"
+                  [ngModel]="partnerName()"
+                  (ngModelChange)="partnerName.set($event)"
+                  placeholder="Rohan Mehta"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-lbl" for="partner-password-input">Password</label>
+                <input
+                  id="partner-password-input"
+                  type="password"
+                  class="form-input"
+                  [ngModel]="partnerPassword()"
+                  (ngModelChange)="partnerPassword.set($event)"
+                  placeholder="Min 6 characters"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-lbl" for="partner-phone-input">Mobile Number (OTP)</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    id="partner-phone-input"
+                    type="tel"
+                    maxlength="10"
+                    class="form-input"
+                    style="flex: 1"
+                    [ngModel]="partnerPhone()"
+                    (ngModelChange)="partnerPhone.set($event)"
+                    [disabled]="isPartnerPhoneVerified()"
+                    placeholder="9876543210"
+                  />
+                  @if (isPartnerPhoneValid() && !isPartnerPhoneVerified()) {
+                    <button type="button" class="btn" (click)="sendPartnerPhoneOtp()">
+                      {{ isPartnerPhoneOtpSent() ? 'Resend' : 'Send OTP' }}
+                    </button>
+                  } @else if (isPartnerPhoneVerified()) {
+                    <span>✓ Verified</span>
+                  }
+                </div>
+                @if (isPartnerPhoneOtpSent() && !isPartnerPhoneVerified()) {
+                  <div style="display: flex; gap: 8px; margin-top: 6px">
+                    <input
+                      type="text"
+                      maxlength="6"
+                      class="form-input"
+                      [ngModel]="partnerPhoneOtpInput()"
+                      (ngModelChange)="partnerPhoneOtpInput.set($event)"
+                      placeholder="6-digit Mobile OTP"
+                    />
+                    <button type="button" class="btn btn--submit" (click)="verifyPartnerPhoneOtp()">
+                      Verify
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-lbl" for="partner-email-input">Email Address (OTP)</label>
+                <div style="display: flex; gap: 8px; align-items: center">
+                  <input
+                    id="partner-email-input"
+                    type="email"
+                    class="form-input"
+                    style="flex: 1"
+                    [ngModel]="partnerEmail()"
+                    (ngModelChange)="partnerEmail.set($event)"
+                    [disabled]="isPartnerEmailVerified()"
+                    placeholder="partner@medtoken.in"
+                  />
+                  @if (isPartnerEmailValid() && !isPartnerEmailVerified()) {
+                    <button type="button" class="btn" (click)="sendPartnerEmailOtp()">
+                      {{ isPartnerEmailOtpSent() ? 'Resend' : 'Send OTP' }}
+                    </button>
+                  } @else if (isPartnerEmailVerified()) {
+                    <span>✓ Verified</span>
+                  }
+                </div>
+                @if (isPartnerEmailOtpSent() && !isPartnerEmailVerified()) {
+                  <div style="display: flex; gap: 8px; margin-top: 6px">
+                    <input
+                      type="text"
+                      maxlength="6"
+                      class="form-input"
+                      [ngModel]="partnerEmailOtpInput()"
+                      (ngModelChange)="partnerEmailOtpInput.set($event)"
+                      placeholder="6-digit Email OTP"
+                    />
+                    <button type="button" class="btn btn--submit" (click)="verifyPartnerEmailOtp()">
+                      Verify
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn--cancel" (click)="closePartnerModal()">
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="btn btn--submit"
+                [disabled]="!canCreatePartner()"
+                (click)="createPartner()"
+              >
+                {{ isCreatingPartner() ? 'Creating...' : 'Create Partner & Generate Code' }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

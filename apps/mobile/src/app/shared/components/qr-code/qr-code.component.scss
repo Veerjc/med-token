@@ -1,0 +1,36 @@
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.qr-image {
+  width: 132px;
+  height: 132px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.qr-placeholder {
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #64748b;
+}
+.qr-link {
+  font-size: 11px;
+  font-family: monospace;
+  color: #0284c7;
+  text-decoration: none;
+  word-break: break-all;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

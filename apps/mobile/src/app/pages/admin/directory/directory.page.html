@@ -1,0 +1,59 @@
+<ion-content [fullscreen]="true" class="dir-content">
+  <div class="dir-wrap">
+    <h1 class="dir-title">Master Directory</h1>
+
+    <div class="kpi-row">
+      <div class="kpi-box"><span>Orgs</span><strong>{{ orgs().length }}</strong></div>
+      <div class="kpi-box"><span>Clinics</span><strong>{{ clinics().length }}</strong></div>
+      <div class="kpi-box"><span>Doctors</span><strong>{{ doctors().length }}</strong></div>
+      <div class="kpi-box"><span>Partners</span><strong>{{ partners().length }}</strong></div>
+    </div>
+
+    <input
+      type="search"
+      class="med-input"
+      placeholder="Filter directory..."
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event || '')"
+    />
+
+    <div class="tab-strip">
+      @for (t of tabs; track t.key) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.tab-btn--active]="activeTab() === t.key"
+        (click)="activeTab.set(t.key)"
+      >
+        {{ t.label }}
+      </button>
+      }
+    </div>
+
+    <div class="list-wrap">
+      @for (item of currentItems(); track $index) {
+      <button type="button" class="item-card" (click)="inspected.set(item)">
+        <strong>{{ item['name'] || 'Record' }}</strong>
+        <span
+          >{{ item['city'] || item['specialty'] || item['referralCode'] || item['phone'] || ''
+          }}</span
+        >
+      </button>
+      } @empty {
+      <div class="empty-card">No records found.</div>
+      }
+    </div>
+  </div>
+
+  @if (inspected(); as entity) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Entity Inspector</h3>
+      <pre class="json-pre">{{ entity | json }}</pre>
+      <div class="modal-footer">
+        <button type="button" class="close-btn" (click)="inspected.set(null)">Close</button>
+      </div>
+    </div>
+  </div>
+  }
+</ion-content>

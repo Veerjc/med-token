@@ -1,0 +1,92 @@
+<ion-content [fullscreen]="true" class="walkin-content">
+  <div class="walkin-wrap">
+    <h1 class="walkin-title">Counter Booking</h1>
+
+    @if (issuedTrackingId()) {
+    <div class="slip-card">
+      <h3>Booking Confirmed</h3>
+      <div class="slip-token">#{{ issuedTokenNumber() }}</div>
+      <app-qr-code [slug]="issuedTrackingId()" />
+      <button type="button" class="med-btn med-btn--primary" (click)="resetForm()">
+        New Booking
+      </button>
+    </div>
+    } @else { @if (errorMessage()) {
+    <div class="error-banner">{{ errorMessage() }}</div>
+    }
+
+    <div class="form-card">
+      <label class="lbl" for="wk-phone">Patient Phone (+91)</label>
+      <input
+        id="wk-phone"
+        type="tel"
+        maxlength="10"
+        class="med-input"
+        placeholder="9876543210"
+        [ngModel]="phone()"
+        (ngModelChange)="phone.set($event)"
+      />
+
+      <label class="lbl" for="wk-name">Patient Name</label>
+      <input
+        id="wk-name"
+        type="text"
+        class="med-input"
+        placeholder="Full name"
+        [ngModel]="patientName()"
+        (ngModelChange)="patientName.set($event)"
+      />
+
+      <label class="lbl" for="wk-session">OPD Session</label>
+      <select
+        id="wk-session"
+        class="select-input"
+        [ngModel]="sessionId()"
+        (ngModelChange)="sessionId.set($event)"
+      >
+        @for (s of sessions(); track s.id) {
+        <option [value]="s.id">{{ s.label }}</option>
+        }
+      </select>
+
+      <div class="pay-modes">
+        <button
+          type="button"
+          class="mode-btn"
+          [class.mode-btn--active]="paymentMode() === 'CASH'"
+          (click)="paymentMode.set('CASH')"
+        >
+          💵 Cash
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          [class.mode-btn--active]="paymentMode() === 'UPI_QR'"
+          (click)="paymentMode.set('UPI_QR')"
+        >
+          📱 UPI QR
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="med-btn med-btn--primary" (click)="onSubmitClick()">
+      Confirm Booking
+    </button>
+    }
+  </div>
+
+  @if (showCashConfirm()) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">💵 Cash Collection</h3>
+      <p class="modal-body">Please collect the cash first, then click OK.</p>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="showCashConfirm.set(false)">
+          Cancel
+        </button>
+        <button type="button" class="btn-ok" (click)="submitBooking()">OK</button>
+      </div>
+    </div>
+  </div>
+  }
+</ion-content>

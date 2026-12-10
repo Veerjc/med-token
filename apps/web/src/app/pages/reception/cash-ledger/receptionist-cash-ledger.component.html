@@ -1,0 +1,188 @@
+<div class="ledger-page">
+  <div class="ledger-container">
+    <!-- 1. HEADER -->
+    <header class="ledger-header">
+      <div class="header-left">
+        <div class="header-titles">
+          <h1 class="header-title">💰 Counter Collections & Cash Ledger</h1>
+          <span class="header-sub">{{ clinicName }} • {{ deskName }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2nd Header: Date Filter Bar -->
+    <div class="date-filter-bar">
+      <div class="date-pills">
+        <button
+          type="button"
+          class="shift-btn"
+          [class.shift-btn--active]="datePreset() === 'TODAY'"
+          (click)="selectDatePreset('TODAY')"
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          class="shift-btn"
+          [class.shift-btn--active]="datePreset() === 'YESTERDAY'"
+          (click)="selectDatePreset('YESTERDAY')"
+        >
+          Yesterday
+        </button>
+      </div>
+      <div class="date-picker-wrap">
+        <label for="ledger-date-input" class="date-lbl">Date:</label>
+        <input
+          id="ledger-date-input"
+          type="date"
+          class="date-input"
+          [ngModel]="selectedDate()"
+          (ngModelChange)="onCustomDateChange($event)"
+        />
+      </div>
+    </div>
+
+    <!-- 2. SUMMARY KPIS -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-card--revenue">
+        <div class="kpi-card__top">
+          <span class="kpi-card__lbl">TOTAL TOKEN REVENUE</span>
+          <span class="kpi-card__count">({{ totalTokens() }} Tokens)</span>
+        </div>
+        <div class="kpi-card__val">₹{{ grossRevenue() | number: '1.2-2' }}</div>
+        <span class="kpi-card__sub">{{ activeDateLabel() }}</span>
+      </div>
+
+      <div class="kpi-card kpi-card--cash">
+        <div class="kpi-card__top">
+          <span class="kpi-card__lbl">💵 CASH IN DRAWER</span>
+          <span class="kpi-card__tag">Physical Counter</span>
+        </div>
+        <div class="kpi-card__val">₹{{ totalCashInDrawer() | number: '1.2-2' }}</div>
+        <span class="kpi-card__sub">Physical counter cash</span>
+      </div>
+
+      <div class="kpi-card kpi-card--digital">
+        <div class="kpi-card__top">
+          <span class="kpi-card__lbl">📱 DIGITAL UPI</span>
+          <span class="kpi-card__tag">Direct to Bank</span>
+        </div>
+        <div class="kpi-card__val">₹{{ totalDigitalUpi() | number: '1.2-2' }}</div>
+        <span class="kpi-card__sub">Instant UPI QR settlement</span>
+      </div>
+    </section>
+
+    <!-- 4. DOCTOR-WISE REVENUE BREAKDOWN -->
+    <section class="doctor-breakdown-card">
+      <div class="section-title">
+        <span class="section-title__icon">👨‍⚕️</span>
+        <h2 class="section-title__text">Doctor-Wise Intake & Royalty Split</h2>
+      </div>
+
+      <div class="doctor-cards-grid">
+        @for (doc of doctorSummaries(); track doc.doctorId) {
+          <div class="doctor-fee-card">
+            <div class="doctor-fee-card__top">
+              <div class="doc-info">
+                <span class="doc-room">{{ doc.roomNumber }}</span>
+                <h3 class="doc-name">{{ doc.doctorName }}</h3>
+                <span class="doc-dept">{{ doc.department }}</span>
+              </div>
+              <div class="doc-token-pill">{{ doc.tokenCount }} Tokens</div>
+            </div>
+
+            <div class="split-lines">
+              <div class="split-line">
+                <span>💵 Cash Portion:</span>
+                <strong>₹{{ doc.cashAmount | number: '1.2-2' }}</strong>
+              </div>
+              <div class="split-line">
+                <span>📱 Digital UPI:</span>
+                <strong>₹{{ doc.upiAmount | number: '1.2-2' }}</strong>
+              </div>
+              <div class="split-line split-line--total">
+                <span>Doctor Total:</span>
+                <strong>₹{{ doc.totalAmount | number: '1.2-2' }}</strong>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- 5. FULL STATEMENT VIEW -->
+    <section class="audit-log-card">
+      <div class="statement-header">
+        <div class="section-title">
+          <span class="section-title__icon">🧾</span>
+          <h2 class="section-title__text">Full Statement ({{ activeDateLabel() }})</h2>
+        </div>
+        <button type="button" class="download-pdf-btn" (click)="downloadStatementPdf()">
+          📄 Download PDF
+        </button>
+      </div>
+
+      <med-data-grid [rowData]="transactions()" [columnDefs]="statementColumnDefs" />
+      @if (transactions().length === 0) {
+        <div class="empty-statement-note">
+          No transactions recorded for {{ activeDateLabel() }}.
+        </div>
+      }
+    </section>
+
+    <!-- 6. SHIFT CLOSEOUT & Z-REPORT (Bottom Card) -->
+    <footer class="closeout-card" [class.closeout-card--locked]="isShiftClosed()">
+      <div class="closeout-header">
+        <div class="closeout-titles">
+          <span class="closeout-tag">🔒 END-OF-SHIFT SETTLEMENT</span>
+          <h2 class="closeout-title">Shift Reconciliation & Drawer Closeout</h2>
+        </div>
+
+        @if (isShiftClosed()) {
+          <span class="shift-locked-badge">✅ SHIFT CLOSED & LOCKED (Z-REPORT FILED)</span>
+        }
+      </div>
+
+      <div class="reconcile-row">
+        <div class="cash-input-group">
+          <label class="cash-lbl" for="counted-cash-field">Actual Counted Cash in Drawer:</label>
+          <div class="cash-field-wrap">
+            <span class="currency-symbol">₹</span>
+            <input
+              id="counted-cash-field"
+              type="number"
+              class="cash-field"
+              [disabled]="isShiftClosed()"
+              [ngModel]="countedCashInput()"
+              (ngModelChange)="countedCashInput.set($event)"
+            />
+          </div>
+        </div>
+
+        <div
+          class="variance-pill"
+          [class.variance-pill--exact]="cashVariance() === 0"
+          [class.variance-pill--mismatch]="cashVariance() !== 0"
+        >
+          <span class="var-lbl">Cash Drawer Variance:</span>
+          <strong class="var-val">₹{{ cashVariance() | number: '1.2-2' }}</strong>
+          <span class="var-status">{{
+            cashVariance() === 0 ? '✓ Balanced (100% Match)' : '⚠ Discrepancy'
+          }}</span>
+        </div>
+      </div>
+
+      <div class="closeout-actions">
+        @if (!isShiftClosed()) {
+          <button type="button" class="lock-shift-btn" (click)="closeShiftAndLock()">
+            🔒 Close Shift & Print Z-Report ➔
+          </button>
+        } @else {
+          <button type="button" class="z-report-btn" (click)="printZReport()">
+            🖨️ Re-Print 80mm Z-Report Slip
+          </button>
+        }
+      </div>
+    </footer>
+  </div>
+</div>

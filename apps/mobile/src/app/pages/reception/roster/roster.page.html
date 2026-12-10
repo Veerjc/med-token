@@ -1,0 +1,26 @@
+<ion-content [fullscreen]="true" class="roster-content">
+  <div class="roster-wrap">
+    <header class="roster-head">
+      <h1>Reception Roster</h1>
+      <button type="button" class="med-btn med-btn--primary med-btn--sm" (click)="goWalkIn()">
+        + Book
+      </button>
+    </header>
+
+    @for (sess of sessions(); track sess.id) {
+    <div class="roster-card">
+      <div class="roster-card__top">
+        <strong>{{ sess.doctorName }}</strong>
+        <span class="pill">{{ sess.sessionType }}</span>
+      </div>
+      <div class="roster-card__sub">{{ sess.clinicName }} • {{ sess.status }}</div>
+      <div class="roster-card__actions">
+        <button type="button" class="link-btn" (click)="openProxy(sess.id)">Manage Queue</button>
+        <button type="button" class="link-btn" (click)="goWalkIn()">Book Token</button>
+      </div>
+    </div>
+    } @empty {
+    <div class="empty-card">No active OPD sessions today.</div>
+    }
+  </div>
+</ion-content>

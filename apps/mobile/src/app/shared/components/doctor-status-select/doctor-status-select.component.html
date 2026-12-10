@@ -1,0 +1,34 @@
+<div class="status-dropdown">
+  <button
+    type="button"
+    class="status-trigger"
+    [class.status-trigger--active]="selectedOption().tone === 'active'"
+    [class.status-trigger--break]="selectedOption().tone === 'break'"
+    [class.status-trigger--rounds]="selectedOption().tone === 'rounds'"
+    [class.status-trigger--emergency]="selectedOption().tone === 'emergency'"
+    (click)="toggleOpen()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+  >
+    <span>{{ selectedOption().icon }} {{ selectedOption().label }}</span>
+    <span class="chevron">{{ isOpen() ? '▴' : '▾' }}</span>
+  </button>
+
+  @if (isOpen()) {
+    <div class="status-menu" role="listbox">
+      @for (opt of options; track opt.value) {
+        <button
+          type="button"
+          class="status-option"
+          [class.status-option--selected]="opt.value === status()"
+          (click)="selectOption(opt.value)"
+        >
+          <span>{{ opt.icon }} {{ opt.label }}</span>
+          @if (opt.value === status()) {
+            <span>✓</span>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

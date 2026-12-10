@@ -1,0 +1,189 @@
+<main class="queue-page">
+  <div class="queue-container">
+    <!-- Top Command Header -->
+    <header class="queue-header">
+      <div class="queue-header__left">
+        <div class="doctor-badge">
+          <span class="doctor-badge__name">{{ doctorName() }}</span>
+          <span class="doctor-badge__room">🚪 {{ roomNumber() }}</span>
+        </div>
+      </div>
+
+      <div class="queue-header__right">
+        <!-- Status Dropdown -->
+        <med-doctor-status-select [status]="doctorStatus()" (statusChange)="setStatus($event)" />
+      </div>
+    </header>
+
+    <!-- Current Session Header -->
+    <section class="session-banner" aria-label="Current OPD Session">
+      <div class="session-banner__item">
+        <span class="session-banner__lbl">CURRENT SESSION</span>
+        <strong class="session-banner__val">{{ sessionTitle() || 'No Active Session' }}</strong>
+      </div>
+      <div class="session-banner__item">
+        <span class="session-banner__lbl">TIME / DATE</span>
+        <strong class="session-banner__val">{{ sessionTime() || '—' }}</strong>
+      </div>
+      <div class="session-banner__item">
+        <span class="session-banner__lbl">SESSION ID</span>
+        <code class="session-banner__id">{{ sessionId() || '—' }}</code>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Split Console -->
+    <div class="console-split">
+      <!-- Left Column: Current Patient Spotlight & 2 Big Touch Buttons -->
+      @if (currentPatient().tokenNumber || waitingLine().length > 0) {
+        <section class="patient-spotlight">
+          <div class="spotlight-header">
+            <div class="token-callout">
+              <span class="token-callout__label">CURRENT PATIENT IN ROOM</span>
+              <div class="token-callout__num">#{{ currentPatient().tokenNumber }}</div>
+            </div>
+            <med-status-badge variant="emerald" [pulse]="true">
+              ● In Consultation
+            </med-status-badge>
+          </div>
+
+          <!-- Bio Bar -->
+          <div class="patient-bio-bar">
+            <div class="patient-bio-bar__avatar">👤</div>
+            <div class="patient-bio-bar__info">
+              <h2 class="patient-bio-bar__name">
+                {{ currentPatient().name }} ({{ currentPatient().age }},
+                {{ currentPatient().gender }})
+              </h2>
+              <span class="patient-bio-bar__contact">
+                📞 {{ currentPatient().phone }} • {{ currentPatient().reason }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Collapsible Vitals Accordion -->
+          <div class="vitals-accordion">
+            <button type="button" class="vitals-accordion__trigger" (click)="toggleVitals()">
+              <span>📊 Patient Vitals & Measurements</span>
+              <span>{{ showVitals() ? '▴' : '▾' }}</span>
+            </button>
+
+            @if (showVitals()) {
+              <div class="vitals-grid">
+                <div class="vital-box">
+                  <span class="vital-box__icon">⚖️</span>
+                  <span class="vital-box__val">{{ currentPatient().vitals.weight }}</span>
+                  <span class="vital-box__lbl">Weight</span>
+                </div>
+                <div class="vital-box">
+                  <span class="vital-box__icon">📏</span>
+                  <span class="vital-box__val">{{ currentPatient().vitals.height }}</span>
+                  <span class="vital-box__lbl">Height & BMI</span>
+                </div>
+                <div class="vital-box vital-box--highlight">
+                  <span class="vital-box__icon">🩺</span>
+                  <span class="vital-box__val">{{ currentPatient().vitals.bp }}</span>
+                  <span class="vital-box__lbl">Blood Pressure</span>
+                </div>
+                <div class="vital-box">
+                  <span class="vital-box__icon">🩸</span>
+                  <span class="vital-box__val">{{ currentPatient().vitals.sugar }}</span>
+                  <span class="vital-box__lbl">Blood Sugar</span>
+                </div>
+                <div class="vital-box">
+                  <span class="vital-box__icon">🌡️</span>
+                  <span class="vital-box__val">{{ currentPatient().vitals.temp }}</span>
+                  <span class="vital-box__lbl">Temp</span>
+                </div>
+                <div class="vital-box">
+                  <span class="vital-box__icon">🫁</span>
+                  <span class="vital-box__val"
+                    >{{ currentPatient().vitals.spo2 }} • {{ currentPatient().vitals.pulse }}</span
+                  >
+                  <span class="vital-box__lbl">SpO2 / Pulse</span>
+                </div>
+              </div>
+
+              <div class="allergy-bar">
+                <span
+                  >🛡️ {{ currentPatient().allergies }} • Blood:
+                  {{ currentPatient().bloodGroup }}</span
+                >
+              </div>
+            }
+          </div>
+
+          <!-- THE RADICAL 2-BUTTON MODEL -->
+          <div class="two-button-row">
+            <!-- Button 1: Round Next Button -->
+            <button
+              type="button"
+              class="action-btn action-btn--done action-btn--round"
+              (click)="doneAndNext()"
+            >
+              <span class="action-btn__primary">Next</span>
+            </button>
+
+            <!-- Button 2: Compact Absent / Skip Button -->
+            @if (!isAbsentLocked()) {
+              <button
+                type="button"
+                class="action-btn action-btn--absent action-btn--compact"
+                (click)="absentPush5()"
+              >
+                <span class="action-btn__primary">Absent</span>
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Right Column: Upcoming Roster & Hold Tray -->
+      <aside class="queue-roster">
+        <div class="roster-header">
+          <span class="roster-header__title">UPCOMING IN QUEUE ({{ waitingLine().length }})</span>
+          <span class="roster-header__done">✓ {{ completedCount() }} Served</span>
+        </div>
+
+        <!-- Waiting Line -->
+        <div class="roster-list">
+          @for (pt of waitingLine(); track pt.tokenNumber) {
+            <div class="roster-item">
+              <span class="roster-item__token">#{{ pt.tokenNumber }}</span>
+              <div class="roster-item__info">
+                <span class="roster-item__name">{{ pt.name }} ({{ pt.age }}{{ pt.gender }})</span>
+                <span class="roster-item__reason">{{ pt.reason }}</span>
+              </div>
+            </div>
+          } @empty {
+            @if (isOpdTimeRemaining()) {
+              <div class="tea-break-card">
+                <span class="tea-break-icon" aria-hidden="true">☕</span>
+                <strong>Tea Break</strong>
+                <span>All current patients completed. OPD shift time is still active.</span>
+              </div>
+            } @else {
+              <div class="empty-roster">
+                <strong>Done for Session</strong>
+                <span>All patients completed and shift time has ended.</span>
+              </div>
+            }
+          }
+        </div>
+
+        <!-- Skipped / Held Tray -->
+        @if (heldList().length > 0) {
+          <div class="held-section">
+            <span class="held-section__title">⏸️ SKIPPED / ON HOLD ({{ heldList().length }})</span>
+            @for (h of heldList(); track h.tokenNumber) {
+              <div class="held-item">
+                <span class="held-item__token">#{{ h.tokenNumber }}</span>
+                <span class="held-item__name">{{ h.name }}</span>
+                <button type="button" class="recall-btn" (click)="recallHeld(h)">↩️ Recall</button>
+              </div>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  </div>
+</main>

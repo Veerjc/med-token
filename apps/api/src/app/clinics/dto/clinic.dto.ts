@@ -18,12 +18,12 @@ export class CreateOrganizationDto {
   @Length(3, 100, { message: 'Name must be between 3 and 100 characters' })
   name!: string;
 
-  @IsNotEmpty({ message: 'Slug is required' })
+  @IsOptional()
   @IsString()
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message: 'Slug must be lowercase alphanumeric with hyphens (e.g. apollo-clinic)',
   })
-  slug!: string;
+  slug?: string;
 
   @IsNotEmpty({ message: 'Facility display type is required' })
   @IsEnum(FacilityDisplayType, {
@@ -63,12 +63,12 @@ export class CreateClinicDto {
   @Length(3, 100)
   name!: string;
 
-  @IsNotEmpty({ message: 'Clinic QR slug is required' })
+  @IsOptional()
   @IsString()
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message: 'QR slug must be lowercase alphanumeric with hyphens (e.g. apollo-koramangala)',
   })
-  clinicQrSlug!: string;
+  clinicQrSlug?: string;
 
   @IsNotEmpty({ message: 'City is required' })
   @IsString()
@@ -92,6 +92,29 @@ export class CreateClinicDto {
     message: 'Phone must be a valid E.164 number (e.g. +919876543210)',
   })
   contactPhone?: string;
+}
+
+export class CreateOnboardingPartnerDto {
+  @IsNotEmpty({ message: 'Partner name is required' })
+  @IsString()
+  @Length(2, 100)
+  name!: string;
+
+  @IsNotEmpty({ message: 'Partner mobile number is required' })
+  @IsString()
+  @Matches(/^\+[1-9]\d{7,14}$/, {
+    message: 'Phone must be a valid E.164 number (e.g. +919876543210)',
+  })
+  phone!: string;
+
+  @IsNotEmpty({ message: 'Partner email is required' })
+  @IsEmail({}, { message: 'Invalid email format' })
+  email!: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(6, 100, { message: 'Password must be between 6 and 100 characters' })
+  password?: string;
 }
 
 export class CreateClinicHolidayDto {

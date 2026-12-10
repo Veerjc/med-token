@@ -1,0 +1,149 @@
+<main class="rx-page">
+  <div class="rx-container">
+    <!-- Top Nav Header -->
+    <header class="rx-header">
+      <h1 class="rx-header__title">Digital Prescription</h1>
+    </header>
+
+    <!-- Clinic & Doctor Header Card -->
+    <section class="clinic-seal-card">
+      <div class="clinic-seal-card__top">
+        <div class="clinic-seal-card__titles">
+          <h2 class="clinic-seal-card__clinic">{{ clinicName() }}</h2>
+          <p class="clinic-seal-card__doctor">{{ doctorName() }} ({{ doctorSpecialty() }})</p>
+          <span class="clinic-seal-card__reg">Reg. No: {{ doctorRegNo() }}</span>
+        </div>
+        <div class="clinic-seal-card__badge-wrapper">
+          <med-status-badge variant="emerald" [pulse]="false">
+            🔒 Verified Digital Seal
+          </med-status-badge>
+        </div>
+      </div>
+
+      <!-- Patient & Vitals Sub-Row -->
+      <div class="patient-meta-bar">
+        <div class="patient-meta-bar__item">
+          <span class="meta-label">PATIENT</span>
+          <span class="meta-val"
+            >{{ patientName() }} ({{ patientAge() }}, {{ patientGender() }})</span
+          >
+        </div>
+        <div class="patient-meta-bar__item">
+          <span class="meta-label">TOKEN</span>
+          <span class="meta-val meta-val--mono">#{{ tokenCode() }}</span>
+        </div>
+        <div class="patient-meta-bar__item">
+          <span class="meta-label">DATE</span>
+          <span class="meta-val">{{ visitDate() }}</span>
+        </div>
+        <div class="patient-meta-bar__item">
+          <span class="meta-label">BP / VITALS</span>
+          <span class="meta-val">{{ vitals().bp }} • {{ vitals().pulse }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnosis Card -->
+    <section class="section-card">
+      <h3 class="section-card__title">PROVISIONAL DIAGNOSIS</h3>
+      <div class="diagnosis-pill">
+        <span class="diagnosis-pill__icon">🩺</span>
+        <span class="diagnosis-pill__text">{{ diagnosis() }}</span>
+      </div>
+    </section>
+
+    <!-- Prescribed Medicines List -->
+    <section class="section-card">
+      <h3 class="section-card__title">PRESCRIBED MEDICINES ({{ medicines().length }} ITEMS)</h3>
+      <div class="medicines-list">
+        @for (med of medicines(); track med.id) {
+          <article class="med-item">
+            <div class="med-item__header">
+              <div class="med-item__name-row">
+                <span class="med-item__icon">💊</span>
+                <h4 class="med-item__name">{{ med.name }} {{ med.dosage }}</h4>
+                <span class="med-item__form">({{ med.form }})</span>
+              </div>
+              <span class="med-item__qty">Qty: {{ med.quantity }}</span>
+            </div>
+
+            <!-- Pictorial Dosage Grid -->
+            <div class="dosage-grid">
+              <div class="dosage-slot" [class.dosage-slot--active]="med.morning > 0">
+                <span class="dosage-slot__icon">🌅</span>
+                <span class="dosage-slot__time">Morning</span>
+                <span class="dosage-slot__count">{{ med.morning }}</span>
+              </div>
+              <div class="dosage-slot" [class.dosage-slot--active]="med.afternoon > 0">
+                <span class="dosage-slot__icon">☀️</span>
+                <span class="dosage-slot__time">Noon</span>
+                <span class="dosage-slot__count">{{ med.afternoon }}</span>
+              </div>
+              <div class="dosage-slot" [class.dosage-slot--active]="med.night > 0">
+                <span class="dosage-slot__icon">🌙</span>
+                <span class="dosage-slot__time">Night</span>
+                <span class="dosage-slot__count">{{ med.night }}</span>
+              </div>
+            </div>
+
+            <!-- Timing & Duration Bar -->
+            <div class="med-item__footer">
+              <span class="med-pill med-pill--food">🍽️ {{ med.foodTiming }}</span>
+              <span class="med-pill med-pill--duration"
+                >📅 Duration: {{ med.durationDays }} Days</span
+              >
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Recommended Lab Tests -->
+    @if (labTests().length > 0) {
+      <section class="section-card">
+        <h3 class="section-card__title">RECOMMENDED LAB TESTS</h3>
+        <div class="chips-wrap">
+          @for (test of labTests(); track test) {
+            <span class="test-chip">{{ test }}</span>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Lifestyle & Dietary Advice -->
+    @if (lifestyleAdvice().length > 0) {
+      <section class="section-card">
+        <h3 class="section-card__title">LIFESTYLE & DIET INSTRUCTIONS</h3>
+        <div class="chips-wrap">
+          @for (tip of lifestyleAdvice(); track tip) {
+            <span class="lifestyle-chip">{{ tip }}</span>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Follow-up Consultation Card -->
+    <section class="followup-card">
+      <div class="followup-card__header">
+        <span class="followup-card__icon">📅</span>
+        <div class="followup-card__details">
+          <span class="followup-card__label">RECOMMENDED FOLLOW-UP</span>
+          <span class="followup-card__date">{{ followUpDate() }}</span>
+        </div>
+      </div>
+      <button type="button" class="followup-card__btn" (click)="addToCalendar()">
+        🔔 Add Reminder to Google Calendar
+      </button>
+    </section>
+
+    <!-- Action Toolbar (PDF / Share) -->
+    <div class="rx-actions">
+      <button type="button" class="rx-btn rx-btn--pdf" (click)="downloadPdf()">
+        📥 Download PDF
+      </button>
+      <button type="button" class="rx-btn rx-btn--whatsapp" (click)="shareOnWhatsApp()">
+        💬 Share WhatsApp
+      </button>
+    </div>
+  </div>
+</main>

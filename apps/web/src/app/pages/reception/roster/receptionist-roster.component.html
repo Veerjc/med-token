@@ -1,0 +1,230 @@
+<div class="roster-page">
+  <div class="roster-container">
+    <!-- 1. TOP COMMAND BAR -->
+    <header class="roster-topbar">
+      <div class="topbar-brand">
+        <span class="topbar-brand__icon">🏥</span>
+        <div class="topbar-brand__titles">
+          <h1 class="topbar-brand__clinic">{{ clinicName }}</h1>
+          <span class="topbar-brand__desk">{{ deskName }} • Real-Time OPD Console</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="cash-ledger-btn" (click)="openNewSession()">
+          ➕ New Session
+        </button>
+        <button type="button" class="cash-ledger-btn" (click)="openCashLedger()">
+          💵 Cash Ledger & Z-Report
+        </button>
+        <button type="button" class="primary-book-btn" (click)="openBookDrawer()">➕ Book</button>
+      </div>
+    </header>
+
+    <!-- 2. SEARCH & COLLAPSIBLE FILTER RIBBON -->
+    <section class="filter-bar">
+      <div class="search-input-box">
+        <span class="search-input-box__icon">🔍</span>
+        <input
+          type="text"
+          class="search-input-box__field"
+          placeholder="Search patient by Name, Phone, Token #, or Doctor..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+        @if (searchQuery()) {
+          <button type="button" class="clear-search-btn" (click)="searchQuery.set('')">✕</button>
+        }
+      </div>
+
+      <!-- Filter Expander Trigger -->
+      <button
+        type="button"
+        class="filter-expander-btn"
+        [class.filter-expander-btn--open]="isFilterExpanderOpen()"
+        (click)="toggleFilterExpander()"
+      >
+        <span>🏷️ Room Filters: {{ selectedStatusFilter() }}</span>
+        <span class="expander-arrow">{{ isFilterExpanderOpen() ? '▴' : '▾' }}</span>
+      </button>
+    </section>
+
+    <!-- Collapsible Filter Expander Drawer -->
+    @if (isFilterExpanderOpen()) {
+      <div class="expander-drawer">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="selectedStatusFilter() === 'ALL'"
+          (click)="setStatusFilter('ALL')"
+        >
+          All Rooms ({{ rooms().length }})
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="selectedStatusFilter() === 'ACTIVE'"
+          (click)="setStatusFilter('ACTIVE')"
+        >
+          🟢 Active OPD ({{ activeRoomsCount() }})
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="selectedStatusFilter() === 'BREAK'"
+          (click)="setStatusFilter('BREAK')"
+        >
+          ☕ On Break
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="selectedStatusFilter() === 'ROUNDS'"
+          (click)="setStatusFilter('ROUNDS')"
+        >
+          🏥 On Rounds
+        </button>
+      </div>
+    }
+
+    <!-- 3. CLINIC SUMMARY METRICS STRIP -->
+    <section class="clinic-summary-strip">
+      <div class="summary-metric">
+        <span class="summary-metric__val">{{ activeRoomsCount() }} of {{ rooms().length }}</span>
+        <span class="summary-metric__lbl">Rooms Active</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-metric">
+        <span class="summary-metric__val">{{ totalWaitingCount() }}</span>
+        <span class="summary-metric__lbl">Patients Waiting</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-metric">
+        <span class="summary-metric__val">~14 mins</span>
+        <span class="summary-metric__lbl">Avg Clinic Wait</span>
+      </div>
+      <button type="button" class="broadcast-banner-btn" (click)="broadcastClinicNotice()">
+        📢 Broadcast Lounge Chime
+      </button>
+    </section>
+
+    <!-- 4. MULTI-ROOM ROSTER GRID -->
+    <main class="roster-grid">
+      @for (room of filteredRooms(); track room.id) {
+        <article class="room-card" [class.room-card--paused]="room.status !== 'ACTIVE'">
+          <!-- Room Card Header -->
+          <header class="room-card__header">
+            <div class="room-card__id-group">
+              <span class="room-badge">{{ room.roomNumber }}</span>
+              <span class="dept-badge">{{ room.department }}</span>
+            </div>
+
+            <div class="room-card__status-wrap">
+              @if (room.status === 'ACTIVE') {
+                <med-status-badge variant="emerald" [pulse]="true">
+                  {{ room.statusLabel }}
+                </med-status-badge>
+              } @else if (room.status === 'BREAK') {
+                <med-status-badge variant="amber" [pulse]="false">
+                  {{ room.statusLabel }}
+                </med-status-badge>
+              } @else {
+                <med-status-badge variant="blue" [pulse]="false">
+                  {{ room.statusLabel }}
+                </med-status-badge>
+              }
+            </div>
+          </header>
+
+          <!-- Doctor Information -->
+          <div class="doctor-row">
+            <div
+              class="doctor-avatar"
+              [class.doctor-avatar--break]="room.status === 'BREAK'"
+              [class.doctor-avatar--rounds]="room.status === 'ROUNDS'"
+            >
+              👨‍⚕️
+            </div>
+            <div class="doctor-details">
+              <h2 class="doctor-name">{{ room.doctorName }}</h2>
+              <span class="doctor-qual">{{ room.qualification }}</span>
+            </div>
+            <div class="capacity-pill">Cap: {{ room.bookedCount }}/{{ room.capacityLimit }}</div>
+          </div>
+
+          <!-- Current In Room Spotlight -->
+          <div class="serving-spotlight">
+            @if (room.currentPatient) {
+              <div class="serving-spotlight__label">CURRENT IN CONSULTATION ROOM:</div>
+              <div class="serving-spotlight__patient">
+                <div class="token-circle">#{{ room.currentPatient.tokenNumber }}</div>
+                <div class="patient-text">
+                  <h3 class="patient-name">
+                    {{ room.currentPatient.name }} ({{ room.currentPatient.age
+                    }}{{ room.currentPatient.gender }})
+                  </h3>
+                  <span class="patient-reason">{{ room.currentPatient.reason }}</span>
+                </div>
+              </div>
+            } @else {
+              <div class="serving-spotlight__paused">
+                <span class="paused-icon">⏸️</span>
+                <div class="paused-text">
+                  <strong>{{ room.statusLabel }}</strong>
+                  <span>{{ room.statusNote }}</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Upcoming 3-Patient Rail -->
+          <div class="upcoming-rail">
+            <div class="upcoming-rail__header">
+              <span>UPCOMING IN LINE ({{ room.upcomingLine.length }} Waiting):</span>
+            </div>
+
+            <div class="upcoming-chips">
+              @for (patient of room.upcomingLine.slice(0, 3); track patient.tokenNumber) {
+                <div class="patient-chip">
+                  <span class="patient-chip__token">#{{ patient.tokenNumber }}</span>
+                  <span class="patient-chip__name">{{ patient.name }}</span>
+                </div>
+              }
+              @if (room.upcomingLine.length > 3) {
+                <span class="more-pill">+{{ room.upcomingLine.length - 3 }} more</span>
+              }
+            </div>
+          </div>
+
+          <!-- Front Desk Proxy Action Row -->
+          <footer class="room-card__actions">
+            <button
+              type="button"
+              class="proxy-btn proxy-btn--call"
+              (click)="proxyCallNext(room.id)"
+              [disabled]="room.upcomingLine.length === 0"
+            >
+              📢 Call Next
+            </button>
+            <button
+              type="button"
+              class="proxy-btn proxy-btn--absent"
+              (click)="proxyAbsentPush5(room.id)"
+              [disabled]="!room.currentPatient"
+            >
+              🚫 Absent (Push 5)
+            </button>
+            <button
+              type="button"
+              class="proxy-btn proxy-btn--focus"
+              (click)="openProxyConsole(room.id)"
+              aria-label="Focus room queue"
+            >
+              🔍
+            </button>
+          </footer>
+        </article>
+      }
+    </main>
+  </div>
+</div>

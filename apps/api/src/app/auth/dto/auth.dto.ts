@@ -28,13 +28,43 @@ export class VerifyOtpDto {
   otp!: string;
 }
 
-export class LoginDto {
-  @IsNotEmpty({ message: 'Email is required' })
+export class SendEmailOtpDto {
+  @IsNotEmpty({ message: 'Email address is required' })
   @IsEmail({}, { message: 'Invalid email address format' })
+  email!: string;
+}
+
+export class VerifyEmailOtpDto {
+  @IsNotEmpty({ message: 'Email address is required' })
+  @IsEmail({}, { message: 'Invalid email address format' })
+  email!: string;
+
+  @IsNotEmpty({ message: 'OTP is required' })
+  @IsString()
+  @Length(6, 6, { message: 'OTP must be exactly 6 digits' })
+  @Matches(/^\d{6}$/, { message: 'OTP must contain only numbers' })
+  otp!: string;
+}
+
+export class LoginDto {
+  @IsNotEmpty({ message: 'Email or username is required' })
+  @IsString()
   email!: string;
 
   @IsNotEmpty({ message: 'Password is required' })
   @IsString()
-  @Length(8, 100, { message: 'Password must be between 8 and 100 characters' })
+  @Length(6, 100, { message: 'Password must be between 6 and 100 characters' })
   password!: string;
+}
+
+export class ChangePasswordDto {
+  @IsNotEmpty({ message: 'New password is required' })
+  @IsString()
+  @Length(6, 100, { message: 'New password must be between 6 and 100 characters' })
+  newPassword!: string;
+
+  @IsNotEmpty({ message: 'Confirm password is required' })
+  @IsString()
+  @Length(6, 100, { message: 'Confirm password must be between 6 and 100 characters' })
+  confirmPassword!: string;
 }

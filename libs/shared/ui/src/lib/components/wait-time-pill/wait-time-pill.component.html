@@ -1,0 +1,30 @@
+<div
+  class="wait-pill"
+  [class.wait-pill--compact]="compact()"
+  [class.wait-pill--serving]="isServing()"
+  [class.wait-pill--paused]="isPaused()"
+  [class.wait-pill--amber]="pauseInfo()?.variant === 'amber'"
+  [class.wait-pill--blue]="pauseInfo()?.variant === 'blue'"
+  [class.wait-pill--rose]="pauseInfo()?.variant === 'rose'"
+  [class.wait-pill--muted]="pauseInfo()?.variant === 'muted'"
+  role="status"
+  [attr.aria-live]="isPaused() ? 'assertive' : 'polite'"
+>
+  @if (isServing()) {
+    <span class="wait-pill__icon" aria-hidden="true">●</span>
+    <span class="wait-pill__text">In Consultation (Your Turn)</span>
+  } @else if (pauseInfo(); as pause) {
+    <!-- Empathetic Doctor Pause Banner -->
+    <span class="wait-pill__icon" aria-hidden="true">{{ pause.icon }}</span>
+    <span class="wait-pill__text">{{ pause.label }}</span>
+  } @else {
+    <!-- Standard Live Wait Range -->
+    <span class="wait-pill__icon" aria-hidden="true">⏱️</span>
+    <span class="wait-pill__text">
+      Est. Wait: <strong>~{{ waitMins() }} mins</strong>
+      @if (!compact() && tokensAhead() > 0) {
+        <span class="wait-pill__ahead">({{ tokensAhead() }} ahead)</span>
+      }
+    </span>
+  }
+</div>

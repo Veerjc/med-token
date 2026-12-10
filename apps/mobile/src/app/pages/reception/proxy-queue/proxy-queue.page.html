@@ -1,0 +1,20 @@
+<ion-content [fullscreen]="true" class="proxy-content">
+  <div class="proxy-wrap">
+    <header class="proxy-head">
+      <h1>Proxy Queue</h1>
+      <button type="button" class="med-btn med-btn--primary med-btn--sm" (click)="goBooking()">
+        + Booking
+      </button>
+    </header>
+
+    @for (pt of list(); track pt.id) {
+    <div class="row">
+      <span class="tok">#{{ pt.tokenNumber }}</span>
+      <span class="name">{{ pt.patientName }}</span>
+      <span class="st">{{ pt.status }}</span>
+    </div>
+    } @empty {
+    <div class="empty-card">No patients in queue.</div>
+    }
+  </div>
+</ion-content>

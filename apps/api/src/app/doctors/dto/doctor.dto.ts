@@ -1,6 +1,7 @@
 import { SessionType } from '@medical-proj/shared-models';
 import {
   IsArray,
+  IsEmail,
   IsEnum,
   IsNotEmpty,
   IsNumber,
@@ -12,12 +13,28 @@ import {
 } from 'class-validator';
 
 export class CreateDoctorDto {
-  @IsNotEmpty({ message: 'User ID is required' })
+  @IsOptional()
   @IsString()
-  userId!: string;
-  @IsNotEmpty({ message: 'Organization ID is required' })
+  userId?: string;
+
+  @IsOptional()
   @IsString()
-  organizationId!: string;
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+[1-9]\d{7,14}$/, {
+    message: 'Phone must be a valid E.164 number (e.g. +919876543210)',
+  })
+  phone?: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: 'Invalid email format' })
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  organizationId?: string;
   @IsNotEmpty({ message: 'Clinic ID is required' })
   @IsString()
   clinicId!: string;
@@ -60,12 +77,12 @@ export class CreateDoctorDto {
   @IsNumber()
   @Min(1)
   defaultTokenCapacity?: number;
-  @IsNotEmpty({ message: 'Doctor QR slug is required' })
+  @IsOptional()
   @IsString()
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message: 'Doctor QR slug must be lowercase alphanumeric with hyphens (e.g. dr-sarah-chen)',
   })
-  doctorQrSlug!: string;
+  doctorQrSlug?: string;
 }
 
 export class ScheduleShiftDto {

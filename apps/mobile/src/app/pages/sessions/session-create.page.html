@@ -1,0 +1,69 @@
+<ion-content [fullscreen]="true" class="sess-content">
+  <div class="sess-wrap">
+    <h1 class="sess-title">+ Open / Manage OPD Session</h1>
+
+    @if (statusMessage()) {
+    <div class="info-banner">{{ statusMessage() }}</div>
+    }
+
+    <div class="form-card">
+      <label class="lbl" for="sess-clinic">Clinic</label>
+      <select
+        id="sess-clinic"
+        class="select-input"
+        [ngModel]="clinicId()"
+        (ngModelChange)="clinicId.set($event)"
+      >
+        @for (c of clinics(); track c.id) {
+        <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+
+      <label class="lbl" for="sess-doc">Doctor</label>
+      <select
+        id="sess-doc"
+        class="select-input"
+        [ngModel]="doctorId()"
+        (ngModelChange)="doctorId.set($event)"
+      >
+        @for (d of doctors(); track d.id) {
+        <option [value]="d.id">{{ d.name }}</option>
+        }
+      </select>
+
+      <label class="lbl" for="sess-date">Date</label>
+      <input
+        id="sess-date"
+        type="date"
+        class="select-input"
+        [ngModel]="date()"
+        (ngModelChange)="date.set($event)"
+      />
+
+      <label class="lbl" for="sess-shift">Shift</label>
+      <select
+        id="sess-shift"
+        class="select-input"
+        [ngModel]="sessionType()"
+        (ngModelChange)="sessionType.set($event)"
+      >
+        <option value="MORNING">Morning</option>
+        <option value="AFTERNOON">Afternoon</option>
+        <option value="EVENING">Evening</option>
+        <option value="NIGHT">Night</option>
+      </select>
+
+      <button type="button" class="med-btn med-btn--primary" (click)="openSession()">
+        + Open OPD Session
+      </button>
+    </div>
+
+    <h2 class="sec-title">Active Sessions ({{ activeSessions().length }})</h2>
+    @for (s of activeSessions(); track s.id) {
+    <div class="sess-row">
+      <strong>{{ s.sessionType }}</strong>
+      <span>{{ s.date | date: 'mediumDate' }}</span>
+    </div>
+    }
+  </div>
+</ion-content>

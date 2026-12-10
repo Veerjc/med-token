@@ -1,0 +1,123 @@
+<ion-content [fullscreen]="true" class="login-ion-content">
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <span class="login-badge">MedToken</span>
+        <h1 class="login-title">Sign in to your portal</h1>
+        <p class="login-subtitle">OPD Queue & Clinic Companion</p>
+      </div>
+
+      <div class="mode-tabs">
+        <button
+          type="button"
+          class="mode-tab"
+          [class.mode-tab--active]="mode() === 'PATIENT'"
+          (click)="setMode('PATIENT')"
+        >
+          Patient OTP
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          [class.mode-tab--active]="mode() === 'STAFF'"
+          (click)="setMode('STAFF')"
+        >
+          Staff Login
+        </button>
+      </div>
+
+      @if (errorMessage()) {
+      <div class="alert-error" role="alert">{{ errorMessage() }}</div>
+      } @if (mode() === 'PATIENT') {
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label" for="mobile-phone">Mobile Number (+91)</label>
+          <input
+            id="mobile-phone"
+            type="tel"
+            maxlength="10"
+            class="med-input"
+            placeholder="9876543210"
+            [ngModel]="phone()"
+            (ngModelChange)="phone.set($event)"
+            [disabled]="otpSent()"
+          />
+        </div>
+
+        @if (otpSent()) {
+        <div class="form-group">
+          <label class="form-label" for="mobile-otp">6-Digit OTP</label>
+          <input
+            id="mobile-otp"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            class="med-input"
+            placeholder="Enter OTP"
+            [ngModel]="otp()"
+            (ngModelChange)="otp.set($event)"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="med-btn med-btn--primary"
+          [disabled]="isLoading() || otp().trim().length < 4"
+          (click)="verifyOtp()"
+        >
+          {{ isLoading() ? 'Verifying...' : 'Verify & Sign In' }}
+        </button>
+
+        <button type="button" class="link-btn" (click)="otpSent.set(false); otp.set('')">
+          Change mobile number
+        </button>
+        } @else {
+        <button
+          type="button"
+          class="med-btn med-btn--primary"
+          [disabled]="isLoading() || !isPhoneValid()"
+          (click)="sendOtp()"
+        >
+          {{ isLoading() ? 'Sending...' : 'Send OTP' }}
+        </button>
+        }
+      </div>
+      } @else {
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label" for="staff-email">Email</label>
+          <input
+            id="staff-email"
+            type="email"
+            class="med-input"
+            placeholder="doctor@clinic.in"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="staff-password">Password</label>
+          <input
+            id="staff-password"
+            type="password"
+            class="med-input"
+            placeholder="Enter password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="med-btn med-btn--primary"
+          [disabled]="isLoading() || !email().trim() || !password()"
+          (click)="staffLogin()"
+        >
+          {{ isLoading() ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </div>
+      }
+    </div>
+  </div>
+</ion-content>

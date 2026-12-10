@@ -1,0 +1,130 @@
+:host {
+  display: inline-flex;
+}
+
+.wait-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background-color: var(--med-surface-elevated);
+  border: 1px solid var(--med-border);
+  color: var(--med-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  user-select: none;
+
+  &__icon {
+    font-size: 14px;
+    line-height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    strong {
+      font-weight: 700;
+      color: var(--med-text-primary);
+    }
+  }
+
+  &__ahead {
+    color: var(--med-text-secondary);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  // Compact Variant (for tables and search cards)
+  &--compact {
+    padding: 3px 10px;
+    font-size: 11px;
+    line-height: 15px;
+    gap: 5px;
+
+    .wait-pill__icon {
+      font-size: 11px;
+    }
+  }
+
+  // Serving State (Active Turn)
+  &--serving {
+    background-color: var(--med-emerald-soft);
+    border-color: rgba(5, 150, 105, 0.3);
+    color: var(--med-emerald);
+
+    strong {
+      color: var(--med-emerald);
+    }
+
+    .wait-pill__icon {
+      color: var(--med-emerald);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+  }
+
+  // Doctor Pauses: Lunch Break
+  &--amber {
+    background-color: var(--med-amber-soft);
+    border-color: rgba(217, 119, 6, 0.3);
+    color: var(--med-amber);
+
+    strong {
+      color: var(--med-amber);
+    }
+  }
+
+  // Doctor Pauses: Inpatient Rounds
+  &--blue {
+    background-color: var(--med-blue-soft);
+    border-color: rgba(37, 99, 235, 0.3);
+    color: var(--med-blue);
+
+    strong {
+      color: var(--med-blue);
+    }
+  }
+
+  // Doctor Pauses: Emergency Duty
+  &--rose {
+    background-color: var(--med-rose-soft);
+    border-color: rgba(225, 29, 72, 0.3);
+    color: var(--med-rose);
+
+    strong {
+      color: var(--med-rose);
+    }
+  }
+
+  // Inactive / Muted (Not arrived or closed)
+  &--muted {
+    background-color: var(--med-surface-elevated);
+    border-color: var(--med-border);
+    color: var(--med-text-muted);
+
+    strong {
+      color: var(--med-text-muted);
+    }
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(1.2);
+  }
+}

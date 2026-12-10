@@ -1,0 +1,12 @@
+<ion-content [fullscreen]="true" class="partner-content">
+  <div class="partner-wrap">
+    <h1 class="partner-title">Onboarding Partner</h1>
+    <div class="partner-card">
+      <strong>{{ partnerName() }}</strong>
+      <p class="sub">Share your referral code when onboarding new clinics.</p>
+    </div>
+    <button type="button" class="med-btn med-btn--primary" (click)="onboardClinic()">
+      + Onboard New Clinic
+    </button>
+  </div>
+</ion-content>

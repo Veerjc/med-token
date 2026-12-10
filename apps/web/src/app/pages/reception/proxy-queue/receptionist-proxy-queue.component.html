@@ -1,0 +1,177 @@
+<div class="proxy-page">
+  <div class="proxy-container">
+    <!-- 1. HEADER -->
+    <header class="proxy-header">
+      <div class="header-left">
+        <div class="doctor-badge-info">
+          <span class="room-pill">{{ roomNumber }}</span>
+          <div class="titles">
+            <h1 class="doctor-title">{{ doctorName }} ({{ specialty }})</h1>
+            <span class="clinic-sub">{{ clinicName }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <med-status-badge variant="emerald" [pulse]="true"> 🟢 OPD Active </med-status-badge>
+        <button type="button" class="walkin-btn" (click)="openWalkIn()">➕ Booking</button>
+      </div>
+    </header>
+
+    <!-- Lounge Chime Banner Notification -->
+    @if (lastAnnouncementMessage()) {
+      <div class="chime-broadcast-banner">
+        <span class="chime-icon">📢</span>
+        <span class="chime-text">{{ lastAnnouncementMessage() }}</span>
+      </div>
+    }
+
+    <!-- 2. TWO-COLUMN COMMAND DESK -->
+    <div class="proxy-layout">
+      <!-- Left Column: Active In Room & Hold Tray -->
+      <section class="left-col">
+        <!-- ACTIVE ROOM CONTROLLER -->
+        <div class="active-room-card">
+          <div class="card-top">
+            <span class="card-tag">🚀 ACTIVE CONSULTATION SPOTLIGHT</span>
+            @if (currentPatient()) {
+              <span class="elapsed-badge">⏱️ In Room: {{ currentPatient()?.elapsedMinutes }}m</span>
+            }
+          </div>
+
+          @if (currentPatient()) {
+            <div class="serving-hero">
+              <div class="token-hero-box">
+                <span class="token-hero-box__lbl">SERVING</span>
+                <span class="token-hero-box__num">#{{ currentPatient()?.tokenNumber }}</span>
+              </div>
+              <div class="patient-hero-info">
+                <h2 class="patient-hero-name">
+                  {{ currentPatient()?.name }} ({{ currentPatient()?.age
+                  }}{{ currentPatient()?.gender }})
+                </h2>
+                <span class="patient-hero-category">{{ currentPatient()?.category }}</span>
+                <div class="patient-hero-vitals">
+                  <span
+                    >BP: <strong>{{ currentPatient()?.bp }}</strong></span
+                  >
+                  <span
+                    >Sugar: <strong>{{ currentPatient()?.sugar }}</strong></span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Front-Desk Operator Actions on Active Patient -->
+            <div class="operator-actions-row operator-actions-row--compact">
+              <button type="button" class="op-btn op-btn--chime" (click)="chimeRecall()">
+                🔔 Chime Recall
+              </button>
+              <button
+                type="button"
+                class="op-btn op-btn--absent op-btn--small"
+                (click)="absentPush5Active()"
+              >
+                🚫 Absent
+              </button>
+              <button
+                type="button"
+                class="done-call-next-btn done-call-next-btn--round"
+                (click)="doneAndCallNext()"
+              >
+                <span class="btn-main">
+                  Next
+                  @if (nextUpToken()) {
+                    #{{ nextUpToken() }}
+                  }
+                </span>
+              </button>
+            </div>
+          } @else {
+            <div class="empty-room-state">
+              <span class="empty-icon">🛋️</span>
+              <h3 class="empty-title">Consultation Room is Available</h3>
+              <p class="empty-desc">No patient is currently in the room.</p>
+              @if (nextUpToken()) {
+                <button
+                  type="button"
+                  class="done-call-next-btn done-call-next-btn--round"
+                  (click)="doneAndCallNext()"
+                >
+                  Call #{{ nextUpToken() }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Right Column: Waiting Lounge Queue -->
+      <section class="right-col">
+        <div class="lounge-queue-card">
+          <div class="lounge-header">
+            <div class="lounge-header__titles">
+              <h3 class="lounge-title">WAITING LOUNGE QUEUE</h3>
+              <span class="lounge-sub"
+                >{{ waitingLine().length }} Patients in Queue • {{ completedCount() }} Completed
+                Today</span
+              >
+            </div>
+          </div>
+
+          <div class="queue-table">
+            @for (patient of waitingLine(); track patient.tokenNumber; let idx = $index) {
+              <div class="queue-row" [class.queue-row--urgent]="patient.triageStatus === 'URGENT'">
+                <div class="queue-rank">
+                  <span class="rank-pos">{{ idx + 1 }}</span>
+                  <span class="rank-token">#{{ patient.tokenNumber }}</span>
+                </div>
+
+                <div class="queue-patient">
+                  <div class="name-row">
+                    <span class="patient-name"
+                      >{{ patient.name }} ({{ patient.age }}{{ patient.gender }})</span
+                    >
+                    @if (patient.triageStatus === 'URGENT') {
+                      <span class="triage-badge triage-badge--urgent">🚨 Urgent Triage</span>
+                    } @else if (patient.triageStatus === 'PENDING_VITALS') {
+                      <span class="triage-badge triage-badge--pending">⏳ Vitals Pending</span>
+                    } @else {
+                      <span class="triage-badge triage-badge--ready">🟢 Ready</span>
+                    }
+                  </div>
+                  <span class="patient-reason">{{ patient.reason }}</span>
+                </div>
+
+                <div class="queue-actions">
+                  <button
+                    type="button"
+                    class="row-btn row-btn--bump"
+                    [disabled]="true"
+                    title="Priority move is disabled for receptionists"
+                  >
+                    ⬆️ Priority
+                  </button>
+                  <button
+                    type="button"
+                    class="row-btn row-btn--push"
+                    [disabled]="true"
+                    title="Push back is disabled for receptionists"
+                  >
+                    🚫 Push 5
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (waitingLine().length === 0) {
+              <div class="empty-queue-note">
+                🎉 Waiting lounge is clear. All patients have been attended to!
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

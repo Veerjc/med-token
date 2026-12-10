@@ -1,0 +1,74 @@
+<article
+  class="hero-card"
+  [class.hero-card--serving]="status() === 'SERVING'"
+  [class.hero-card--amber-alert]="isAmberAlert()"
+  [class.hero-card--held]="status() === 'HELD'"
+  role="region"
+  aria-label="Live Token Status Card"
+>
+  <!-- Radial Halo Glow (Hidden from AT) -->
+  <div class="hero-card__halo" aria-hidden="true"></div>
+
+  <!-- Header: Clinic & Room Pill -->
+  <header class="hero-card__header">
+    @if (clinicName()) {
+      <span class="hero-card__clinic">{{ clinicName() }}</span>
+    }
+    @if (roomNumber()) {
+      <span class="hero-card__room-badge">🚪 {{ roomNumber() }}</span>
+    }
+  </header>
+
+  <!-- Hero Token Body -->
+  <div class="hero-card__body">
+    <span class="hero-card__label">YOUR TOKEN NUMBER</span>
+    <div class="hero-card__number" aria-live="polite">
+      {{ formattedToken() }}
+    </div>
+    @if (bookingId()) {
+      <div class="hero-card__booking-id">ID: {{ bookingId() }}</div>
+    }
+
+    <!-- Status Badge Integration -->
+    <div class="hero-card__badge-row">
+      @if (status() === 'SERVING') {
+        <med-status-badge
+          variant="emerald"
+          ariaLabel="Your token is currently being called. Please enter room."
+        >
+          ● In Consultation (Your Turn)
+        </med-status-badge>
+      } @else if (isAmberAlert()) {
+        <med-status-badge
+          variant="amber"
+          ariaLabel="Turn approaching. Please proceed towards consultation room."
+        >
+          ⚠️ Turn Approaching ({{ tokensAhead() }} Ahead)
+        </med-status-badge>
+      } @else if (status() === 'HELD') {
+        <med-status-badge variant="rose" [pulse]="false"> Held (Push 5) </med-status-badge>
+      } @else {
+        <med-status-badge variant="blue" [pulse]="true">
+          Waiting in Queue ({{ tokensAhead() }} Ahead)
+        </med-status-badge>
+      }
+    </div>
+  </div>
+
+  <!-- Footer Telemetry -->
+  <footer class="hero-card__footer">
+    @if (doctorName()) {
+      <div class="hero-card__doctor">
+        <span class="hero-card__doctor-icon">👨‍⚕️</span>
+        <span class="hero-card__doctor-name">{{ doctorName() }}</span>
+      </div>
+    }
+
+    @if (status() === 'WAITING') {
+      <div class="hero-card__wait">
+        <span class="hero-card__wait-label">EST. WAIT</span>
+        <span class="hero-card__wait-value">~{{ estimatedWaitMins() }} mins</span>
+      </div>
+    }
+  </footer>
+</article>

@@ -1,0 +1,32 @@
+.onb-content {
+  --background: var(--med-bg, #f8fafc);
+}
+.onb-wrap {
+  padding: 16px 16px 96px;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.onb-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.step-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--med-surface, #ffffff);
+  border: 1px solid var(--med-border, #e2e8f0);
+}
+.sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--med-text-muted, #64748b);
+}
+.btn-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}

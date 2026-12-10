@@ -1,6 +1,22 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginDto, SendOtpDto, VerifyOtpDto } from './dto/auth.dto';
+import {
+  ChangePasswordDto,
+  LoginDto,
+  SendEmailOtpDto,
+  SendOtpDto,
+  VerifyEmailOtpDto,
+  VerifyOtpDto,
+} from './dto/auth.dto';
 import { ApiResponse, UserDto } from '@medical-proj/shared-models';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
@@ -48,6 +64,50 @@ export class AuthController {
   }
 
   /**
+   * POST /api/auth/verify-otp-only
+   * Validates the 6-digit OTP and returns { verified: boolean } without issuing a session.
+   */
+  @Post('verify-otp-only')
+  @HttpCode(HttpStatus.OK)
+  async verifyOtpOnly(@Body() dto: VerifyOtpDto): Promise<ApiResponse<{ verified: boolean }>> {
+    const verified = await this.authService.verifyOtpOnly(dto);
+    return {
+      success: verified,
+      message: verified ? 'OTP verified successfully' : 'Invalid or expired OTP',
+      data: { verified },
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Post('send-email-otp')
+  @HttpCode(HttpStatus.OK)
+  async sendEmailOtp(
+    @Body() dto: SendEmailOtpDto,
+  ): Promise<ApiResponse<Awaited<ReturnType<AuthService['sendEmailOtp']>>>> {
+    const data = await this.authService.sendEmailOtp(dto);
+    return {
+      success: true,
+      message: 'Email OTP dispatched successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Post('verify-email-otp')
+  @HttpCode(HttpStatus.OK)
+  async verifyEmailOtp(
+    @Body() dto: VerifyEmailOtpDto,
+  ): Promise<ApiResponse<Awaited<ReturnType<AuthService['verifyEmailOtp']>>>> {
+    const data = await this.authService.verifyEmailOtp(dto);
+    return {
+      success: true,
+      message: 'Email OTP verified successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  /**
    * POST /api/auth/login
    * Authenticates Doctors, Clinic Admins, and Super Admins using Email + Bcrypt password.
    */
@@ -60,6 +120,37 @@ export class AuthController {
     return {
       success: true,
       message: 'User logged in successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Get('check-availability')
+  async checkAvailability(
+    @Query('phone') phone?: string,
+    @Query('email') email?: string,
+    @Query('scope') scope?: 'user' | 'doctor' | 'staff',
+  ): Promise<ApiResponse<Awaited<ReturnType<AuthService['checkAvailability']>>>> {
+    const data = await this.authService.checkAvailability({ phone, email, scope });
+    return {
+      success: true,
+      message: 'Availability checked successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async changePassword(
+    @CurrentUser() user: UserDto,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<ApiResponse<Awaited<ReturnType<AuthService['changePassword']>>>> {
+    const data = await this.authService.changePassword(user.id, dto);
+    return {
+      success: true,
+      message: 'Password updated successfully',
       data,
       timestamp: new Date().toISOString(),
     };

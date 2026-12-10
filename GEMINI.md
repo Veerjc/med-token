@@ -30,6 +30,9 @@ Whenever a new session starts:
    - Whenever executing commands, installing dependencies, running generators, or creating/modifying files, record the exact command, purpose, and outcome in `BACKTRACK.md` under the current Day/Date.
 5. **Command Reference Rule**:
    - Refer to `CMD_INFO.md` for standard execution commands (dev serve, builds, unit tests, linting, e2e, and code generators).
+6. **Documentation Protection & External Backup Rule (MANDATORY)**:
+   - **NO GIT COMMIT / NO GIT PUSH**: The core domain, technical, roadmap, and tracking files (`context.md`, `TECH_SPEC.md`, `ROADMAP_2.0.md`, `SYSTEM_DESIGN.md`, `BUDGET_CALCULATION.md`, `PROJECT_STATE.md`, `BACKTRACK.md`, `api-details.md`) must **NEVER** be committed or pushed to Git without explicit, direct user instructions.
+   - **ALWAYS BACK UP EXTERNALLY**: Every time any of these files are updated, you **MUST immediately sync an updated copy outside the `medical-proj` repository** to `/Users/veerannachachadi/Official/2026/antigravity/medical-proj-backups/`.
 
 ---
 

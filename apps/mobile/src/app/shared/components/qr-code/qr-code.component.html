@@ -1,0 +1,8 @@
+<div class="qr-card">
+  @if (qrDataUrl()) {
+    <img [src]="qrDataUrl()" [alt]="'QR Code for ' + slug()" class="qr-image" />
+  } @else {
+    <div class="qr-placeholder">Generating QR...</div>
+  }
+  <a [routerLink]="['/book', slug()]" class="qr-link">/book/{{ slug() }}</a>
+</div>

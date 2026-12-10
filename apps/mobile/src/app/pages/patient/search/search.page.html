@@ -1,0 +1,123 @@
+<ion-content [fullscreen]="true" class="search-content">
+  <div class="search-wrap">
+    <!-- Location Header -->
+    <header class="search-header">
+      <div class="search-header__location">
+        <span aria-hidden="true">📍</span>
+        <span>{{ selectedCity() }}</span>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <span class="search-bar__icon" aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        class="search-bar__input"
+        placeholder="Search doctor, specialty, or clinic..."
+        [ngModel]="query()"
+        (ngModelChange)="onSearchChange($event)"
+        aria-label="Search doctors"
+      />
+    </div>
+
+    <!-- Specialty Filter Chips -->
+    <div class="specialty-carousel" role="toolbar" aria-label="Medical Specialties">
+      @for (spec of specialties; track spec.id) {
+      <button
+        type="button"
+        class="spec-chip"
+        [class.spec-chip--active]="selectedSpecialty() === spec.id"
+        (click)="toggleSpecialty(spec.id)"
+      >
+        <span>{{ spec.icon }}</span>
+        <span>{{ spec.label }}</span>
+      </button>
+      }
+    </div>
+
+    <!-- Live Status Quick Filter -->
+    <div class="filters-row">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.filter-pill--active]="filterLiveOnly()"
+        (click)="toggleLiveFilter()"
+      >
+        🟢 Live OPD Now
+      </button>
+      <span class="results-count">
+        {{ filteredDoctors().length }} {{ filteredDoctors().length === 1 ? 'Doctor' : 'Doctors' }}
+        Found
+      </span>
+    </div>
+
+    @if (isLoading()) {
+    <div class="state-box">
+      <ion-spinner name="crescent" />
+    </div>
+    } @else if (errorMessage()) {
+    <div class="state-box state-box--error">
+      <p>{{ errorMessage() }}</p>
+      <button
+        type="button"
+        class="med-btn med-btn--primary med-btn--sm"
+        (click)="runSearch(query())"
+      >
+        Retry
+      </button>
+    </div>
+    } @else if (filteredDoctors().length === 0) {
+    <div class="state-box">No doctors found matching your filters.</div>
+    } @else {
+    <div class="doc-list">
+      @for (doc of filteredDoctors(); track doc.id) {
+      <article class="doc-card">
+        <div class="doc-card__top">
+          <div class="doc-card__avatar-col">
+            <div class="doc-card__avatar">👨‍⚕️</div>
+            <span
+              class="doc-card__halo"
+              [class.doc-card__halo--live]="doc.sessionStatus === 'OPD_STARTED'"
+              [class.doc-card__halo--break]="doc.sessionStatus === 'LUNCH_BREAK'"
+              aria-hidden="true"
+            ></span>
+          </div>
+          <div class="doc-card__info">
+            <h2 class="doc-card__name">{{ doc.name }}</h2>
+            <span class="doc-card__spec">
+              {{ doc.specialty }} • {{ doc.experienceYears }}y exp
+            </span>
+            <span class="doc-card__clinic">
+              🏥 {{ doc.clinicName }}{{ doc.clinicAddress ? ' • ' + doc.clinicAddress : '' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="doc-card__snapshot">
+          <div class="doc-card__telemetry">
+            <span>Now Serving: <strong>#{{ doc.servingToken }}</strong></span>
+            <span class="doc-card__waiting"> • {{ doc.waitingCount }} Waiting</span>
+          </div>
+          <med-wait-time-pill
+            [waitMins]="doc.estimatedWaitMins"
+            [sessionStatus]="doc.sessionStatus"
+            [compact]="true"
+          />
+        </div>
+
+        <div class="doc-card__bottom">
+          <div class="doc-card__fee">
+            <span class="doc-card__fee-label">Consultation</span>
+            <strong class="doc-card__fee-value">₹{{ doc.fee }}</strong>
+          </div>
+          <button type="button" class="doc-card__book-btn" (click)="bookDoctor(doc.slug)">
+            Book Token ➔
+          </button>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </div>
+</ion-content>

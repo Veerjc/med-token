@@ -9,7 +9,17 @@ import { AppModule } from './app/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.enableCors();
+  const allowedOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',')
+        .map(o => o.trim())
+        .filter(Boolean)
+    : null;
+  app.enableCors({
+    origin: allowedOrigins
+      ? [...allowedOrigins, 'https://localhost', 'capacitor://localhost', 'http://localhost']
+      : true,
+    credentials: true,
+  });
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.PORT || 3000;

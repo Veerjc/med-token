@@ -1,0 +1,124 @@
+:host {
+  display: inline-flex;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--med-radius-pill, 9999px);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  user-select: none;
+
+  // Pulse wrapper & animated concentric dot
+  &__dot-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+  }
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    z-index: 2;
+  }
+
+  &__pulse-ring {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.75;
+    animation: badge-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    z-index: 1;
+  }
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  // Semantic Variants (using design tokens from _tokens.scss)
+  &--emerald {
+    background-color: var(--med-emerald-soft);
+    color: var(--med-emerald);
+    border-color: rgba(5, 150, 105, 0.2);
+  }
+
+  &--amber {
+    background-color: var(--med-amber-soft);
+    color: var(--med-amber);
+    border-color: rgba(217, 119, 6, 0.2);
+  }
+
+  &--rose {
+    background-color: var(--med-rose-soft);
+    color: var(--med-rose);
+    border-color: rgba(225, 29, 72, 0.2);
+  }
+
+  &--blue {
+    background-color: var(--med-blue-soft);
+    color: var(--med-blue);
+    border-color: rgba(37, 99, 235, 0.2);
+  }
+
+  &--purple {
+    background-color: rgba(139, 92, 246, 0.12);
+    color: #8b5cf6;
+    border-color: rgba(139, 92, 246, 0.25);
+  }
+
+  &--muted {
+    background-color: var(--med-surface-elevated);
+    color: var(--med-text-muted);
+    border-color: var(--med-border);
+  }
+}
+
+// Radar Pulse Animation
+@keyframes badge-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+// WCAG 2.1: Respect user preference for reduced motion
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    transition: none;
+
+    &__pulse-ring {
+      animation: none;
+      display: none;
+    }
+  }
+}
