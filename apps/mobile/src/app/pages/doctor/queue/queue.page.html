@@ -1,0 +1,113 @@
+<ion-content [fullscreen]="true" class="queue-content">
+  <div class="queue-wrap">
+    <!-- 1. Doctor Info + Status -->
+    <header class="queue-header">
+      <div class="doc-badge">
+        <div class="doc-badge__avatar">👨‍⚕️</div>
+        <div>
+          <strong>{{ doctorName() }}</strong>
+          <span>🚪 {{ roomNumber() }}</span>
+        </div>
+      </div>
+      <app-doctor-status-select
+        [status]="doctorStatus()"
+        (statusChange)="doctorStatus.set($event)"
+      />
+    </header>
+
+    <!-- 2. Session Details Banner -->
+    <section class="session-banner">
+      <div class="session-banner__item">
+        <span class="session-banner__lbl">CURRENT SESSION</span>
+        <strong>{{ sessionTitle() || 'Active OPD Session' }}</strong>
+      </div>
+      <div class="session-banner__item">
+        <span class="session-banner__lbl">TIME / DATE</span>
+        <strong>{{ sessionTime() || 'Today' }}</strong>
+      </div>
+      <div class="session-banner__item">
+        <span class="session-banner__lbl">SESSION ID</span>
+        <strong class="mono">{{ sessionId() || '—' }}</strong>
+      </div>
+    </section>
+
+    @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <!-- 3. Current Patient Spotlight (hidden when empty) -->
+    @if (serving() || waiting().length > 0) { @if (serving(); as active) {
+    <section class="patient-spotlight">
+      <div class="spotlight-top">
+        <div>
+          <span class="spotlight-lbl">CURRENT PATIENT IN ROOM</span>
+          <div class="spotlight-token">#{{ active.tokenNumber }}</div>
+        </div>
+        <med-status-badge variant="emerald" [pulse]="true">● In Consultation</med-status-badge>
+      </div>
+
+      <div class="bio-bar">
+        <div class="bio-bar__avatar">👤</div>
+        <div>
+          <strong class="bio-bar__name">{{ active.patientName }}</strong>
+          <div class="bio-bar__sub">📞 {{ active.patientPhone || 'Walk-in / OPD' }}</div>
+        </div>
+      </div>
+
+      <!-- Collapsible Patient Vitals & Measurements -->
+      <div class="vitals-box">
+        <button type="button" class="vitals-trigger" (click)="showVitals.set(!showVitals())">
+          <span>📊 Patient Vitals & Measurements</span>
+          <span>{{ showVitals() ? '▴' : '▾' }}</span>
+        </button>
+        @if (showVitals()) {
+        <div class="vitals-grid">
+          <div class="vital-cell"><strong>68 kg</strong><span>Weight</span></div>
+          <div class="vital-cell"><strong>120/80</strong><span>Blood Pressure</span></div>
+          <div class="vital-cell"><strong>98.4 °F</strong><span>Temp</span></div>
+          <div class="vital-cell"><strong>98%</strong><span>SpO2</span></div>
+        </div>
+        }
+      </div>
+
+      <div class="action-grid">
+        <button type="button" class="med-btn med-btn--primary" (click)="completeAndNext()">
+          Next ➔
+        </button>
+        <button type="button" class="med-btn med-btn--danger" (click)="holdCurrent()">
+          Absent (Push 5)
+        </button>
+      </div>
+    </section>
+    } @else {
+    <div class="empty-card">
+      <p>Ready to call next patient from queue.</p>
+      <button type="button" class="med-btn med-btn--primary" (click)="callNext()">
+        Call Next (#{{ waiting()[0].tokenNumber }})
+      </button>
+    </div>
+    } }
+
+    <!-- 4. Upcoming in Queue -->
+    <section class="roster-card">
+      <div class="roster-head">
+        <span>UPCOMING IN QUEUE ({{ waiting().length }})</span>
+        <span class="served-count">✓ {{ completedCount() }} Served</span>
+      </div>
+
+      @for (pt of waiting(); track pt.id) {
+      <div class="wait-row">
+        <span class="wait-token">#{{ pt.tokenNumber }}</span>
+        <span class="wait-name">{{ pt.patientName }}</span>
+        <span class="wait-status">{{ pt.status }}</span>
+      </div>
+      } @empty {
+      <div class="tea-break-card">
+        <span class="tea-icon" aria-hidden="true">☕</span>
+        <strong>Tea Break</strong>
+        <span>All current patients completed.</span>
+      </div>
+      }
+    </section>
+  </div>
+</ion-content>

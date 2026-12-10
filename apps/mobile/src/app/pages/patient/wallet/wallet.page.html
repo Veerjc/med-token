@@ -1,0 +1,25 @@
+<ion-content [fullscreen]="true" class="wallet-content">
+  <div class="wallet-wrap">
+    <header>
+      <h1 class="wallet-title">Wallet & Credits</h1>
+      <p class="wallet-sub">
+        {{ patientName() }} {{ patientPhone() ? '• ' + patientPhone() : '' }}
+      </p>
+    </header>
+
+    <div class="balance-card">
+      <span class="balance-label">AVAILABLE REFUND CREDIT</span>
+      <strong class="balance-value">₹{{ walletBalance() }}</strong>
+      <p class="balance-hint">Auto-applied to your next OPD token booking.</p>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="med-btn med-btn--primary" (click)="goToBookings()">
+        View My Bookings
+      </button>
+      <button type="button" class="med-btn med-btn--outline" (click)="goToSearch()">
+        Book New Token
+      </button>
+    </div>
+  </div>
+</ion-content>

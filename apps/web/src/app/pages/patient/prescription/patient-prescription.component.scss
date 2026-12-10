@@ -1,0 +1,418 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--med-bg);
+}
+
+.rx-page {
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.rx-container {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @media (min-width: 768px) {
+    max-width: 780px;
+    gap: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    max-width: 860px;
+  }
+}
+
+// Header
+.rx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+
+  &__back-btn {
+    background: none;
+    border: none;
+    color: var(--med-primary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--med-text-primary);
+  }
+
+  &__theme-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background-color: var(--med-surface-elevated);
+    border: 1px solid var(--med-border);
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--med-text-primary);
+  }
+}
+
+// Clinic Header & Digital Seal Card
+.clinic-seal-card {
+  padding: 18px;
+  background-color: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: 20px;
+  box-shadow: var(--med-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  &__clinic {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--med-text-primary);
+  }
+
+  &__doctor {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 2px 0 0 0;
+    color: var(--med-primary);
+  }
+
+  &__reg {
+    font-size: 11px;
+    color: var(--med-text-muted);
+  }
+}
+
+.patient-meta-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--med-border);
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.meta-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--med-text-muted);
+}
+
+.meta-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--med-text-primary);
+
+  &--mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+  }
+}
+
+// Generic Section Card
+.section-card {
+  padding: 16px;
+  background-color: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--med-text-muted);
+    margin: 0;
+  }
+}
+
+// Diagnosis Pill
+.diagnosis-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--med-surface-elevated);
+  border: 1px solid var(--med-border);
+
+  &__icon {
+    font-size: 16px;
+  }
+
+  &__text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--med-text-primary);
+  }
+}
+
+// Medicines List
+.medicines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+.med-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: var(--med-surface-elevated);
+  border: 1px solid var(--med-border);
+  border-radius: 14px;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__icon {
+    font-size: 16px;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--med-text-primary);
+  }
+
+  &__form {
+    font-size: 12px;
+    color: var(--med-text-muted);
+  }
+
+  &__qty {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--med-text-secondary);
+  }
+
+  &__footer {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+// Pictorial Dosage Grid
+.dosage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dosage-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: var(--med-surface);
+  border: 1px solid var(--med-border);
+  opacity: 0.55;
+
+  &__icon {
+    font-size: 14px;
+  }
+
+  &__time {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--med-text-secondary);
+  }
+
+  &__count {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--med-text-primary);
+  }
+
+  &--active {
+    opacity: 1;
+    border-color: var(--med-primary);
+    background-color: var(--med-primary-soft);
+
+    .dosage-slot__count {
+      color: var(--med-primary);
+    }
+  }
+}
+
+.med-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+
+  &--food {
+    background-color: var(--med-amber-soft);
+    color: var(--med-amber);
+  }
+
+  &--duration {
+    background-color: var(--med-surface);
+    color: var(--med-text-secondary);
+    border: 1px solid var(--med-border);
+  }
+}
+
+// Chips
+.chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.test-chip,
+.lifestyle-chip {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--med-surface-elevated);
+  border: 1px solid var(--med-border);
+  color: var(--med-text-primary);
+}
+
+// Follow-up Card
+.followup-card {
+  padding: 16px;
+  background-color: var(--med-primary-soft);
+  border: 1.5px solid var(--med-primary);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__icon {
+    font-size: 24px;
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--med-primary);
+  }
+
+  &__date {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--med-text-primary);
+  }
+
+  &__btn {
+    width: 100%;
+    height: 42px;
+    border-radius: 10px;
+    border: none;
+    background-color: var(--med-primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+// Actions Bar
+.rx-actions {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0 16px 0;
+}
+
+.rx-btn {
+  flex: 1;
+  height: 50px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease;
+
+  &--pdf {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    color: var(--med-text-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  &--whatsapp {
+    background-color: #25d366;
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+  }
+}
+
+@media print {
+  .rx-header,
+  .rx-actions,
+  .followup-card__btn {
+    display: none !important;
+  }
+
+  .rx-container {
+    max-width: 100% !important;
+  }
+}

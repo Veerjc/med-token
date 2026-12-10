@@ -1,0 +1,87 @@
+<main class="tracking-page">
+  <div class="tracking-container">
+    <!-- Header -->
+    <header class="tracking-header">
+      <div class="tracking-header__brand">
+        <span class="tracking-header__icon" aria-hidden="true">🏥</span>
+        <div class="tracking-header__titles">
+          <h1 class="tracking-header__clinic">{{ clinicName() }}</h1>
+          <span class="tracking-header__socket-status">
+            <span class="pulse-indicator"></span> Live Telemetry Connected
+          </span>
+        </div>
+      </div>
+    </header>
+
+    @if (errorMessage()) {
+      <section class="amber-alert-card" role="alert">
+        <div class="amber-alert-card__content">
+          <h2 class="amber-alert-card__title">Tracking Unavailable</h2>
+          <p class="amber-alert-card__desc">{{ errorMessage() }}</p>
+        </div>
+      </section>
+    } @else {
+      <!-- 1. Giant Token Hero Card -->
+      <med-token-hero-card
+        [tokenNumber]="tokenNumber()"
+        [bookingId]="trackingCode()"
+        [status]="status()"
+        [tokensAhead]="tokensAhead()"
+        [estimatedWaitMins]="estimatedWaitMins()"
+        [doctorName]="doctorName()"
+        [roomNumber]="roomNumber()"
+        [clinicName]="clinicName()"
+      >
+      </med-token-hero-card>
+
+      <!-- 2. The 1-Second Pictorial Queue Rail -->
+      <med-queue-rail
+        [servingToken]="servingToken()"
+        [myToken]="tokenNumber()"
+        [tokensAhead]="tokensAhead()"
+        [isServing]="status() === 'SERVING'"
+      >
+      </med-queue-rail>
+
+      <!-- 3. Proactive Arrival Alert Card (When <= 3 Ahead) -->
+      @if (isAmberAlert()) {
+        <section class="amber-alert-card" role="alert" aria-live="assertive">
+          <div class="amber-alert-card__icon" aria-hidden="true">🔔</div>
+          <div class="amber-alert-card__content">
+            <h2 class="amber-alert-card__title">Your Turn is Approaching!</h2>
+            <p class="amber-alert-card__desc">
+              Only
+              <strong
+                >{{ tokensAhead() }}
+                {{ tokensAhead() === 1 ? 'patient' : 'patients' }} ahead</strong
+              >. Please proceed towards <strong>{{ roomNumber() }}</strong> now.
+            </p>
+          </div>
+        </section>
+      }
+
+      <!-- 4. Quick Action Buttons -->
+      <div class="actions-group">
+        <a
+          class="action-btn action-btn--map"
+          [href]="clinicMapUrl()"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>📍 Get Directions to Clinic</span>
+        </a>
+
+        @if (status() === 'WAITING' && tokenId()) {
+          <button type="button" class="action-btn action-btn--cancel" (click)="cancelToken()">
+            <span>Cancel Token</span>
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Live Telemetry Footer -->
+    <footer class="telemetry-footer">
+      <span>🔄 Connected to WebSocket namespace <code>/queue</code></span>
+    </footer>
+  </div>
+</main>

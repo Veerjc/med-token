@@ -13,6 +13,7 @@ import { TokensModule } from './tokens/tokens.module';
 import { PaymentsModule } from './payments/payments.module';
 import { QueueModule } from './queue/queue.module';
 import { ConsultationsModule } from './consultations/consultations.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { ConsultationsModule } from './consultations/consultations.module';
     PrismaModule,
     RedisModule,
     AuthModule,
+    UsersModule,
     ClinicsModule,
     DoctorsModule,
     SessionsModule,

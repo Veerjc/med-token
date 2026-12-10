@@ -1,0 +1,2058 @@
+{
+  "onboardingAgents": [
+    {
+      "id": "agent-1",
+      "name": "Onboarding Agent 1",
+      "phone": "9800060001",
+      "email": "agent1@medtoken.in",
+      "referralCode": "PTR_AGENT_01",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-2",
+      "name": "Onboarding Agent 2",
+      "phone": "9800060002",
+      "email": "agent2@medtoken.in",
+      "referralCode": "PTR_AGENT_02",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-3",
+      "name": "Onboarding Agent 3",
+      "phone": "9800060003",
+      "email": "agent3@medtoken.in",
+      "referralCode": "PTR_AGENT_03",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-4",
+      "name": "Onboarding Agent 4",
+      "phone": "9800060004",
+      "email": "agent4@medtoken.in",
+      "referralCode": "PTR_AGENT_04",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-5",
+      "name": "Onboarding Agent 5",
+      "phone": "9800060005",
+      "email": "agent5@medtoken.in",
+      "referralCode": "PTR_AGENT_05",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-6",
+      "name": "Onboarding Agent 6",
+      "phone": "9800060006",
+      "email": "agent6@medtoken.in",
+      "referralCode": "PTR_AGENT_06",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-7",
+      "name": "Onboarding Agent 7",
+      "phone": "9800060007",
+      "email": "agent7@medtoken.in",
+      "referralCode": "PTR_AGENT_07",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-8",
+      "name": "Onboarding Agent 8",
+      "phone": "9800060008",
+      "email": "agent8@medtoken.in",
+      "referralCode": "PTR_AGENT_08",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-9",
+      "name": "Onboarding Agent 9",
+      "phone": "9800060009",
+      "email": "agent9@medtoken.in",
+      "referralCode": "PTR_AGENT_09",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-10",
+      "name": "Onboarding Agent 10",
+      "phone": "9800060010",
+      "email": "agent10@medtoken.in",
+      "referralCode": "PTR_AGENT_10",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-11",
+      "name": "Onboarding Agent 11",
+      "phone": "9800060011",
+      "email": "agent11@medtoken.in",
+      "referralCode": "PTR_AGENT_11",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-12",
+      "name": "Onboarding Agent 12",
+      "phone": "9800060012",
+      "email": "agent12@medtoken.in",
+      "referralCode": "PTR_AGENT_12",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-13",
+      "name": "Onboarding Agent 13",
+      "phone": "9800060013",
+      "email": "agent13@medtoken.in",
+      "referralCode": "PTR_AGENT_13",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-14",
+      "name": "Onboarding Agent 14",
+      "phone": "9800060014",
+      "email": "agent14@medtoken.in",
+      "referralCode": "PTR_AGENT_14",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-15",
+      "name": "Onboarding Agent 15",
+      "phone": "9800060015",
+      "email": "agent15@medtoken.in",
+      "referralCode": "PTR_AGENT_15",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-16",
+      "name": "Onboarding Agent 16",
+      "phone": "9800060016",
+      "email": "agent16@medtoken.in",
+      "referralCode": "PTR_AGENT_16",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-17",
+      "name": "Onboarding Agent 17",
+      "phone": "9800060017",
+      "email": "agent17@medtoken.in",
+      "referralCode": "PTR_AGENT_17",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-18",
+      "name": "Onboarding Agent 18",
+      "phone": "9800060018",
+      "email": "agent18@medtoken.in",
+      "referralCode": "PTR_AGENT_18",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-19",
+      "name": "Onboarding Agent 19",
+      "phone": "9800060019",
+      "email": "agent19@medtoken.in",
+      "referralCode": "PTR_AGENT_19",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    },
+    {
+      "id": "agent-20",
+      "name": "Onboarding Agent 20",
+      "phone": "9800060020",
+      "email": "agent20@medtoken.in",
+      "referralCode": "PTR_AGENT_20",
+      "commissionPercentage": 10,
+      "overrideCommissionPercentage": 2,
+      "role": "ONBOARDING_PARTNER",
+      "isActive": true
+    }
+  ],
+  "organizations": [
+    {
+      "id": "org-1",
+      "name": "MedCare Health Network 1",
+      "slug": "org-1",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010001",
+      "contactEmail": "admin1@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-1",
+          "organizationId": "org-1",
+          "name": "MedCare Bengaluru Branch 1",
+          "clinicQrSlug": "clinic-1",
+          "city": "Bengaluru",
+          "address": "11 Main Road, Bengaluru",
+          "contactPhone": "9800020001",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-1",
+              "organizationId": "org-1",
+              "clinicId": "clinic-1",
+              "name": "Dr. Clinician 1",
+              "phone": "9800030001",
+              "email": "doctor1@medcare.in",
+              "specialization": "Cardiology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0001",
+              "experienceYears": 6,
+              "consultationFee": 400,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-1",
+              "isActive": true
+            },
+            {
+              "id": "doc-2",
+              "organizationId": "org-1",
+              "clinicId": "clinic-1",
+              "name": "Dr. Clinician 2",
+              "phone": "9800030002",
+              "email": "doctor2@medcare.in",
+              "specialization": "Pediatrics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0002",
+              "experienceYears": 7,
+              "consultationFee": 500,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-2",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-1",
+              "organizationId": "org-1",
+              "clinicId": "clinic-1",
+              "name": "Receptionist 1",
+              "phone": "9800040001",
+              "email": "desk1@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            },
+            {
+              "id": "rec-2",
+              "organizationId": "org-1",
+              "clinicId": "clinic-1",
+              "name": "Receptionist 2",
+              "phone": "9800040002",
+              "email": "desk2@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        },
+        {
+          "id": "clinic-2",
+          "organizationId": "org-1",
+          "name": "MedCare Pune Branch 2",
+          "clinicQrSlug": "clinic-2",
+          "city": "Pune",
+          "address": "12 Main Road, Pune",
+          "contactPhone": "9800020002",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-3",
+              "organizationId": "org-1",
+              "clinicId": "clinic-2",
+              "name": "Dr. Clinician 3",
+              "phone": "9800030003",
+              "email": "doctor3@medcare.in",
+              "specialization": "Orthopedics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0003",
+              "experienceYears": 8,
+              "consultationFee": 600,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-3",
+              "isActive": true
+            },
+            {
+              "id": "doc-4",
+              "organizationId": "org-1",
+              "clinicId": "clinic-2",
+              "name": "Dr. Clinician 4",
+              "phone": "9800030004",
+              "email": "doctor4@medcare.in",
+              "specialization": "General Medicine",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0004",
+              "experienceYears": 9,
+              "consultationFee": 700,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-4",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-3",
+              "organizationId": "org-1",
+              "clinicId": "clinic-2",
+              "name": "Receptionist 3",
+              "phone": "9800040003",
+              "email": "desk3@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            },
+            {
+              "id": "rec-4",
+              "organizationId": "org-1",
+              "clinicId": "clinic-2",
+              "name": "Receptionist 4",
+              "phone": "9800040004",
+              "email": "desk4@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_01",
+      "clinicAdmin": {
+        "id": "cadmin-1",
+        "organizationId": "org-1",
+        "name": "Clinic Admin 1",
+        "phone": "9800010001",
+        "email": "admin1@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-2",
+      "name": "MedCare Health Network 2",
+      "slug": "org-2",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010002",
+      "contactEmail": "admin2@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-3",
+          "organizationId": "org-2",
+          "name": "MedCare Mumbai Branch 1",
+          "clinicQrSlug": "clinic-3",
+          "city": "Mumbai",
+          "address": "13 Main Road, Mumbai",
+          "contactPhone": "9800020003",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-5",
+              "organizationId": "org-2",
+              "clinicId": "clinic-3",
+              "name": "Dr. Clinician 5",
+              "phone": "9800030005",
+              "email": "doctor5@medcare.in",
+              "specialization": "Dermatology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0005",
+              "experienceYears": 10,
+              "consultationFee": 300,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-5",
+              "isActive": true
+            },
+            {
+              "id": "doc-6",
+              "organizationId": "org-2",
+              "clinicId": "clinic-3",
+              "name": "Dr. Clinician 6",
+              "phone": "9800030006",
+              "email": "doctor6@medcare.in",
+              "specialization": "ENT",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0006",
+              "experienceYears": 11,
+              "consultationFee": 400,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-6",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-5",
+              "organizationId": "org-2",
+              "clinicId": "clinic-3",
+              "name": "Receptionist 5",
+              "phone": "9800040005",
+              "email": "desk5@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            },
+            {
+              "id": "rec-6",
+              "organizationId": "org-2",
+              "clinicId": "clinic-3",
+              "name": "Receptionist 6",
+              "phone": "9800040006",
+              "email": "desk6@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        },
+        {
+          "id": "clinic-4",
+          "organizationId": "org-2",
+          "name": "MedCare Hyderabad Branch 2",
+          "clinicQrSlug": "clinic-4",
+          "city": "Hyderabad",
+          "address": "14 Main Road, Hyderabad",
+          "contactPhone": "9800020004",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-7",
+              "organizationId": "org-2",
+              "clinicId": "clinic-4",
+              "name": "Dr. Clinician 7",
+              "phone": "9800030007",
+              "email": "doctor7@medcare.in",
+              "specialization": "Gynecology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0007",
+              "experienceYears": 12,
+              "consultationFee": 500,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-7",
+              "isActive": true
+            },
+            {
+              "id": "doc-8",
+              "organizationId": "org-2",
+              "clinicId": "clinic-4",
+              "name": "Dr. Clinician 8",
+              "phone": "9800030008",
+              "email": "doctor8@medcare.in",
+              "specialization": "Neurology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0008",
+              "experienceYears": 13,
+              "consultationFee": 600,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-8",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-7",
+              "organizationId": "org-2",
+              "clinicId": "clinic-4",
+              "name": "Receptionist 7",
+              "phone": "9800040007",
+              "email": "desk7@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            },
+            {
+              "id": "rec-8",
+              "organizationId": "org-2",
+              "clinicId": "clinic-4",
+              "name": "Receptionist 8",
+              "phone": "9800040008",
+              "email": "desk8@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-2",
+        "organizationId": "org-2",
+        "name": "Clinic Admin 2",
+        "phone": "9800010002",
+        "email": "admin2@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-3",
+      "name": "MedCare Health Network 3",
+      "slug": "org-3",
+      "displayType": "POLYCLINIC",
+      "contactPhone": "9800010003",
+      "contactEmail": "admin3@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-5",
+          "organizationId": "org-3",
+          "name": "MedCare Chennai Branch 1",
+          "clinicQrSlug": "clinic-5",
+          "city": "Chennai",
+          "address": "15 Main Road, Chennai",
+          "contactPhone": "9800020005",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-9",
+              "organizationId": "org-3",
+              "clinicId": "clinic-5",
+              "name": "Dr. Clinician 9",
+              "phone": "9800030009",
+              "email": "doctor9@medcare.in",
+              "specialization": "Cardiology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0009",
+              "experienceYears": 14,
+              "consultationFee": 700,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-9",
+              "isActive": true
+            },
+            {
+              "id": "doc-10",
+              "organizationId": "org-3",
+              "clinicId": "clinic-5",
+              "name": "Dr. Clinician 10",
+              "phone": "9800030010",
+              "email": "doctor10@medcare.in",
+              "specialization": "Pediatrics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0010",
+              "experienceYears": 15,
+              "consultationFee": 300,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-10",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-9",
+              "organizationId": "org-3",
+              "clinicId": "clinic-5",
+              "name": "Receptionist 9",
+              "phone": "9800040009",
+              "email": "desk9@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            },
+            {
+              "id": "rec-10",
+              "organizationId": "org-3",
+              "clinicId": "clinic-5",
+              "name": "Receptionist 10",
+              "phone": "9800040010",
+              "email": "desk10@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        },
+        {
+          "id": "clinic-6",
+          "organizationId": "org-3",
+          "name": "MedCare Delhi Branch 2",
+          "clinicQrSlug": "clinic-6",
+          "city": "Delhi",
+          "address": "16 Main Road, Delhi",
+          "contactPhone": "9800020006",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-11",
+              "organizationId": "org-3",
+              "clinicId": "clinic-6",
+              "name": "Dr. Clinician 11",
+              "phone": "9800030011",
+              "email": "doctor11@medcare.in",
+              "specialization": "Orthopedics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0011",
+              "experienceYears": 16,
+              "consultationFee": 400,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-11",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-11",
+              "organizationId": "org-3",
+              "clinicId": "clinic-6",
+              "name": "Receptionist 11",
+              "phone": "9800040011",
+              "email": "desk11@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_03",
+      "clinicAdmin": {
+        "id": "cadmin-3",
+        "organizationId": "org-3",
+        "name": "Clinic Admin 3",
+        "phone": "9800010003",
+        "email": "admin3@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-4",
+      "name": "MedCare Health Network 4",
+      "slug": "org-4",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010004",
+      "contactEmail": "admin4@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-7",
+          "organizationId": "org-4",
+          "name": "MedCare Ahmedabad Branch 1",
+          "clinicQrSlug": "clinic-7",
+          "city": "Ahmedabad",
+          "address": "17 Main Road, Ahmedabad",
+          "contactPhone": "9800020007",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-12",
+              "organizationId": "org-4",
+              "clinicId": "clinic-7",
+              "name": "Dr. Clinician 12",
+              "phone": "9800030012",
+              "email": "doctor12@medcare.in",
+              "specialization": "General Medicine",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0012",
+              "experienceYears": 17,
+              "consultationFee": 500,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-12",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-12",
+              "organizationId": "org-4",
+              "clinicId": "clinic-7",
+              "name": "Receptionist 12",
+              "phone": "9800040012",
+              "email": "desk12@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        },
+        {
+          "id": "clinic-8",
+          "organizationId": "org-4",
+          "name": "MedCare Kolkata Branch 2",
+          "clinicQrSlug": "clinic-8",
+          "city": "Kolkata",
+          "address": "18 Main Road, Kolkata",
+          "contactPhone": "9800020008",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-13",
+              "organizationId": "org-4",
+              "clinicId": "clinic-8",
+              "name": "Dr. Clinician 13",
+              "phone": "9800030013",
+              "email": "doctor13@medcare.in",
+              "specialization": "Dermatology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0013",
+              "experienceYears": 18,
+              "consultationFee": 600,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-13",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-13",
+              "organizationId": "org-4",
+              "clinicId": "clinic-8",
+              "name": "Receptionist 13",
+              "phone": "9800040013",
+              "email": "desk13@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-4",
+        "organizationId": "org-4",
+        "name": "Clinic Admin 4",
+        "phone": "9800010004",
+        "email": "admin4@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-5",
+      "name": "MedCare Health Network 5",
+      "slug": "org-5",
+      "displayType": "POLYCLINIC",
+      "contactPhone": "9800010005",
+      "contactEmail": "admin5@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-9",
+          "organizationId": "org-5",
+          "name": "MedCare Bengaluru Branch 1",
+          "clinicQrSlug": "clinic-9",
+          "city": "Bengaluru",
+          "address": "19 Main Road, Bengaluru",
+          "contactPhone": "9800020009",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-14",
+              "organizationId": "org-5",
+              "clinicId": "clinic-9",
+              "name": "Dr. Clinician 14",
+              "phone": "9800030014",
+              "email": "doctor14@medcare.in",
+              "specialization": "ENT",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0014",
+              "experienceYears": 19,
+              "consultationFee": 700,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-14",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-14",
+              "organizationId": "org-5",
+              "clinicId": "clinic-9",
+              "name": "Receptionist 14",
+              "phone": "9800040014",
+              "email": "desk14@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        },
+        {
+          "id": "clinic-10",
+          "organizationId": "org-5",
+          "name": "MedCare Pune Branch 2",
+          "clinicQrSlug": "clinic-10",
+          "city": "Pune",
+          "address": "20 Main Road, Pune",
+          "contactPhone": "9800020010",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-15",
+              "organizationId": "org-5",
+              "clinicId": "clinic-10",
+              "name": "Dr. Clinician 15",
+              "phone": "9800030015",
+              "email": "doctor15@medcare.in",
+              "specialization": "Gynecology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0015",
+              "experienceYears": 5,
+              "consultationFee": 300,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-15",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-15",
+              "organizationId": "org-5",
+              "clinicId": "clinic-10",
+              "name": "Receptionist 15",
+              "phone": "9800040015",
+              "email": "desk15@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_05",
+      "clinicAdmin": {
+        "id": "cadmin-5",
+        "organizationId": "org-5",
+        "name": "Clinic Admin 5",
+        "phone": "9800010005",
+        "email": "admin5@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-6",
+      "name": "MedCare Health Network 6",
+      "slug": "org-6",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010006",
+      "contactEmail": "admin6@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-11",
+          "organizationId": "org-6",
+          "name": "MedCare Mumbai Branch 1",
+          "clinicQrSlug": "clinic-11",
+          "city": "Mumbai",
+          "address": "21 Main Road, Mumbai",
+          "contactPhone": "9800020011",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-16",
+              "organizationId": "org-6",
+              "clinicId": "clinic-11",
+              "name": "Dr. Clinician 16",
+              "phone": "9800030016",
+              "email": "doctor16@medcare.in",
+              "specialization": "Neurology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0016",
+              "experienceYears": 6,
+              "consultationFee": 400,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-16",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-16",
+              "organizationId": "org-6",
+              "clinicId": "clinic-11",
+              "name": "Receptionist 16",
+              "phone": "9800040016",
+              "email": "desk16@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-6",
+        "organizationId": "org-6",
+        "name": "Clinic Admin 6",
+        "phone": "9800010006",
+        "email": "admin6@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-7",
+      "name": "MedCare Health Network 7",
+      "slug": "org-7",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010007",
+      "contactEmail": "admin7@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-12",
+          "organizationId": "org-7",
+          "name": "MedCare Hyderabad Branch 1",
+          "clinicQrSlug": "clinic-12",
+          "city": "Hyderabad",
+          "address": "22 Main Road, Hyderabad",
+          "contactPhone": "9800020012",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-17",
+              "organizationId": "org-7",
+              "clinicId": "clinic-12",
+              "name": "Dr. Clinician 17",
+              "phone": "9800030017",
+              "email": "doctor17@medcare.in",
+              "specialization": "Cardiology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0017",
+              "experienceYears": 7,
+              "consultationFee": 500,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-17",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-17",
+              "organizationId": "org-7",
+              "clinicId": "clinic-12",
+              "name": "Receptionist 17",
+              "phone": "9800040017",
+              "email": "desk17@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_07",
+      "clinicAdmin": {
+        "id": "cadmin-7",
+        "organizationId": "org-7",
+        "name": "Clinic Admin 7",
+        "phone": "9800010007",
+        "email": "admin7@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-8",
+      "name": "MedCare Health Network 8",
+      "slug": "org-8",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010008",
+      "contactEmail": "admin8@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-13",
+          "organizationId": "org-8",
+          "name": "MedCare Chennai Branch 1",
+          "clinicQrSlug": "clinic-13",
+          "city": "Chennai",
+          "address": "23 Main Road, Chennai",
+          "contactPhone": "9800020013",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-18",
+              "organizationId": "org-8",
+              "clinicId": "clinic-13",
+              "name": "Dr. Clinician 18",
+              "phone": "9800030018",
+              "email": "doctor18@medcare.in",
+              "specialization": "Pediatrics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0018",
+              "experienceYears": 8,
+              "consultationFee": 600,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-18",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-18",
+              "organizationId": "org-8",
+              "clinicId": "clinic-13",
+              "name": "Receptionist 18",
+              "phone": "9800040018",
+              "email": "desk18@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-8",
+        "organizationId": "org-8",
+        "name": "Clinic Admin 8",
+        "phone": "9800010008",
+        "email": "admin8@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-9",
+      "name": "MedCare Health Network 9",
+      "slug": "org-9",
+      "displayType": "POLYCLINIC",
+      "contactPhone": "9800010009",
+      "contactEmail": "admin9@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-14",
+          "organizationId": "org-9",
+          "name": "MedCare Delhi Branch 1",
+          "clinicQrSlug": "clinic-14",
+          "city": "Delhi",
+          "address": "24 Main Road, Delhi",
+          "contactPhone": "9800020014",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-19",
+              "organizationId": "org-9",
+              "clinicId": "clinic-14",
+              "name": "Dr. Clinician 19",
+              "phone": "9800030019",
+              "email": "doctor19@medcare.in",
+              "specialization": "Orthopedics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0019",
+              "experienceYears": 9,
+              "consultationFee": 700,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-19",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-19",
+              "organizationId": "org-9",
+              "clinicId": "clinic-14",
+              "name": "Receptionist 19",
+              "phone": "9800040019",
+              "email": "desk19@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_09",
+      "clinicAdmin": {
+        "id": "cadmin-9",
+        "organizationId": "org-9",
+        "name": "Clinic Admin 9",
+        "phone": "9800010009",
+        "email": "admin9@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-10",
+      "name": "MedCare Health Network 10",
+      "slug": "org-10",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010010",
+      "contactEmail": "admin10@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-15",
+          "organizationId": "org-10",
+          "name": "MedCare Ahmedabad Branch 1",
+          "clinicQrSlug": "clinic-15",
+          "city": "Ahmedabad",
+          "address": "25 Main Road, Ahmedabad",
+          "contactPhone": "9800020015",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-20",
+              "organizationId": "org-10",
+              "clinicId": "clinic-15",
+              "name": "Dr. Clinician 20",
+              "phone": "9800030020",
+              "email": "doctor20@medcare.in",
+              "specialization": "General Medicine",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0020",
+              "experienceYears": 10,
+              "consultationFee": 300,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-20",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-20",
+              "organizationId": "org-10",
+              "clinicId": "clinic-15",
+              "name": "Receptionist 20",
+              "phone": "9800040020",
+              "email": "desk20@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-10",
+        "organizationId": "org-10",
+        "name": "Clinic Admin 10",
+        "phone": "9800010010",
+        "email": "admin10@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-11",
+      "name": "MedCare Health Network 11",
+      "slug": "org-11",
+      "displayType": "POLYCLINIC",
+      "contactPhone": "9800010011",
+      "contactEmail": "admin11@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-16",
+          "organizationId": "org-11",
+          "name": "MedCare Kolkata Branch 1",
+          "clinicQrSlug": "clinic-16",
+          "city": "Kolkata",
+          "address": "26 Main Road, Kolkata",
+          "contactPhone": "9800020016",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-21",
+              "organizationId": "org-11",
+              "clinicId": "clinic-16",
+              "name": "Dr. Clinician 21",
+              "phone": "9800030021",
+              "email": "doctor21@medcare.in",
+              "specialization": "Dermatology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0021",
+              "experienceYears": 11,
+              "consultationFee": 400,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-21",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-21",
+              "organizationId": "org-11",
+              "clinicId": "clinic-16",
+              "name": "Receptionist 21",
+              "phone": "9800040021",
+              "email": "desk21@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_11",
+      "clinicAdmin": {
+        "id": "cadmin-11",
+        "organizationId": "org-11",
+        "name": "Clinic Admin 11",
+        "phone": "9800010011",
+        "email": "admin11@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-12",
+      "name": "MedCare Health Network 12",
+      "slug": "org-12",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010012",
+      "contactEmail": "admin12@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-17",
+          "organizationId": "org-12",
+          "name": "MedCare Bengaluru Branch 1",
+          "clinicQrSlug": "clinic-17",
+          "city": "Bengaluru",
+          "address": "27 Main Road, Bengaluru",
+          "contactPhone": "9800020017",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-22",
+              "organizationId": "org-12",
+              "clinicId": "clinic-17",
+              "name": "Dr. Clinician 22",
+              "phone": "9800030022",
+              "email": "doctor22@medcare.in",
+              "specialization": "ENT",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0022",
+              "experienceYears": 12,
+              "consultationFee": 500,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-22",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-22",
+              "organizationId": "org-12",
+              "clinicId": "clinic-17",
+              "name": "Receptionist 22",
+              "phone": "9800040022",
+              "email": "desk22@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-12",
+        "organizationId": "org-12",
+        "name": "Clinic Admin 12",
+        "phone": "9800010012",
+        "email": "admin12@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-13",
+      "name": "MedCare Health Network 13",
+      "slug": "org-13",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010013",
+      "contactEmail": "admin13@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-18",
+          "organizationId": "org-13",
+          "name": "MedCare Pune Branch 1",
+          "clinicQrSlug": "clinic-18",
+          "city": "Pune",
+          "address": "28 Main Road, Pune",
+          "contactPhone": "9800020018",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-23",
+              "organizationId": "org-13",
+              "clinicId": "clinic-18",
+              "name": "Dr. Clinician 23",
+              "phone": "9800030023",
+              "email": "doctor23@medcare.in",
+              "specialization": "Gynecology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0023",
+              "experienceYears": 13,
+              "consultationFee": 600,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-23",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-23",
+              "organizationId": "org-13",
+              "clinicId": "clinic-18",
+              "name": "Receptionist 23",
+              "phone": "9800040023",
+              "email": "desk23@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_13",
+      "clinicAdmin": {
+        "id": "cadmin-13",
+        "organizationId": "org-13",
+        "name": "Clinic Admin 13",
+        "phone": "9800010013",
+        "email": "admin13@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-14",
+      "name": "MedCare Health Network 14",
+      "slug": "org-14",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010014",
+      "contactEmail": "admin14@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-19",
+          "organizationId": "org-14",
+          "name": "MedCare Mumbai Branch 1",
+          "clinicQrSlug": "clinic-19",
+          "city": "Mumbai",
+          "address": "29 Main Road, Mumbai",
+          "contactPhone": "9800020019",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-24",
+              "organizationId": "org-14",
+              "clinicId": "clinic-19",
+              "name": "Dr. Clinician 24",
+              "phone": "9800030024",
+              "email": "doctor24@medcare.in",
+              "specialization": "Neurology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0024",
+              "experienceYears": 14,
+              "consultationFee": 700,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-24",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-24",
+              "organizationId": "org-14",
+              "clinicId": "clinic-19",
+              "name": "Receptionist 24",
+              "phone": "9800040024",
+              "email": "desk24@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-14",
+        "organizationId": "org-14",
+        "name": "Clinic Admin 14",
+        "phone": "9800010014",
+        "email": "admin14@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-15",
+      "name": "MedCare Health Network 15",
+      "slug": "org-15",
+      "displayType": "POLYCLINIC",
+      "contactPhone": "9800010015",
+      "contactEmail": "admin15@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-20",
+          "organizationId": "org-15",
+          "name": "MedCare Hyderabad Branch 1",
+          "clinicQrSlug": "clinic-20",
+          "city": "Hyderabad",
+          "address": "30 Main Road, Hyderabad",
+          "contactPhone": "9800020020",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-25",
+              "organizationId": "org-15",
+              "clinicId": "clinic-20",
+              "name": "Dr. Clinician 25",
+              "phone": "9800030025",
+              "email": "doctor25@medcare.in",
+              "specialization": "Cardiology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0025",
+              "experienceYears": 15,
+              "consultationFee": 300,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-25",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-25",
+              "organizationId": "org-15",
+              "clinicId": "clinic-20",
+              "name": "Receptionist 25",
+              "phone": "9800040025",
+              "email": "desk25@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_15",
+      "clinicAdmin": {
+        "id": "cadmin-15",
+        "organizationId": "org-15",
+        "name": "Clinic Admin 15",
+        "phone": "9800010015",
+        "email": "admin15@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-16",
+      "name": "MedCare Health Network 16",
+      "slug": "org-16",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010016",
+      "contactEmail": "admin16@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-21",
+          "organizationId": "org-16",
+          "name": "MedCare Chennai Branch 1",
+          "clinicQrSlug": "clinic-21",
+          "city": "Chennai",
+          "address": "31 Main Road, Chennai",
+          "contactPhone": "9800020021",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-26",
+              "organizationId": "org-16",
+              "clinicId": "clinic-21",
+              "name": "Dr. Clinician 26",
+              "phone": "9800030026",
+              "email": "doctor26@medcare.in",
+              "specialization": "Pediatrics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0026",
+              "experienceYears": 16,
+              "consultationFee": 400,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-26",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-26",
+              "organizationId": "org-16",
+              "clinicId": "clinic-21",
+              "name": "Receptionist 26",
+              "phone": "9800040026",
+              "email": "desk26@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-16",
+        "organizationId": "org-16",
+        "name": "Clinic Admin 16",
+        "phone": "9800010016",
+        "email": "admin16@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-17",
+      "name": "MedCare Health Network 17",
+      "slug": "org-17",
+      "displayType": "POLYCLINIC",
+      "contactPhone": "9800010017",
+      "contactEmail": "admin17@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-22",
+          "organizationId": "org-17",
+          "name": "MedCare Delhi Branch 1",
+          "clinicQrSlug": "clinic-22",
+          "city": "Delhi",
+          "address": "32 Main Road, Delhi",
+          "contactPhone": "9800020022",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-27",
+              "organizationId": "org-17",
+              "clinicId": "clinic-22",
+              "name": "Dr. Clinician 27",
+              "phone": "9800030027",
+              "email": "doctor27@medcare.in",
+              "specialization": "Orthopedics",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0027",
+              "experienceYears": 17,
+              "consultationFee": 500,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-27",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-27",
+              "organizationId": "org-17",
+              "clinicId": "clinic-22",
+              "name": "Receptionist 27",
+              "phone": "9800040027",
+              "email": "desk27@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 4",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_17",
+      "clinicAdmin": {
+        "id": "cadmin-17",
+        "organizationId": "org-17",
+        "name": "Clinic Admin 17",
+        "phone": "9800010017",
+        "email": "admin17@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-18",
+      "name": "MedCare Health Network 18",
+      "slug": "org-18",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010018",
+      "contactEmail": "admin18@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-23",
+          "organizationId": "org-18",
+          "name": "MedCare Ahmedabad Branch 1",
+          "clinicQrSlug": "clinic-23",
+          "city": "Ahmedabad",
+          "address": "33 Main Road, Ahmedabad",
+          "contactPhone": "9800020023",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-28",
+              "organizationId": "org-18",
+              "clinicId": "clinic-23",
+              "name": "Dr. Clinician 28",
+              "phone": "9800030028",
+              "email": "doctor28@medcare.in",
+              "specialization": "General Medicine",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0028",
+              "experienceYears": 18,
+              "consultationFee": 600,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-28",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-28",
+              "organizationId": "org-18",
+              "clinicId": "clinic-23",
+              "name": "Receptionist 28",
+              "phone": "9800040028",
+              "email": "desk28@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 1",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-18",
+        "organizationId": "org-18",
+        "name": "Clinic Admin 18",
+        "phone": "9800010018",
+        "email": "admin18@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-19",
+      "name": "MedCare Health Network 19",
+      "slug": "org-19",
+      "displayType": "HOSPITAL",
+      "contactPhone": "9800010019",
+      "contactEmail": "admin19@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-24",
+          "organizationId": "org-19",
+          "name": "MedCare Kolkata Branch 1",
+          "clinicQrSlug": "clinic-24",
+          "city": "Kolkata",
+          "address": "34 Main Road, Kolkata",
+          "contactPhone": "9800020024",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-29",
+              "organizationId": "org-19",
+              "clinicId": "clinic-24",
+              "name": "Dr. Clinician 29",
+              "phone": "9800030029",
+              "email": "doctor29@medcare.in",
+              "specialization": "Dermatology",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0029",
+              "experienceYears": 19,
+              "consultationFee": 700,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-29",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-29",
+              "organizationId": "org-19",
+              "clinicId": "clinic-24",
+              "name": "Receptionist 29",
+              "phone": "9800040029",
+              "email": "desk29@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 2",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": "PTR_AGENT_19",
+      "clinicAdmin": {
+        "id": "cadmin-19",
+        "organizationId": "org-19",
+        "name": "Clinic Admin 19",
+        "phone": "9800010019",
+        "email": "admin19@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    },
+    {
+      "id": "org-20",
+      "name": "MedCare Health Network 20",
+      "slug": "org-20",
+      "displayType": "CLINIC",
+      "contactPhone": "9800010020",
+      "contactEmail": "admin20@medcare.in",
+      "platformFeePercent": 3,
+      "isActive": true,
+      "clinics": [
+        {
+          "id": "clinic-25",
+          "organizationId": "org-20",
+          "name": "MedCare Bengaluru Branch 1",
+          "clinicQrSlug": "clinic-25",
+          "city": "Bengaluru",
+          "address": "35 Main Road, Bengaluru",
+          "contactPhone": "9800020025",
+          "isActive": true,
+          "doctors": [
+            {
+              "id": "doc-30",
+              "organizationId": "org-20",
+              "clinicId": "clinic-25",
+              "name": "Dr. Clinician 30",
+              "phone": "9800030030",
+              "email": "doctor30@medcare.in",
+              "specialization": "ENT",
+              "qualifications": "MBBS, MD",
+              "registrationNumber": "MCI-2026-0030",
+              "experienceYears": 5,
+              "consultationFee": 300,
+              "defaultSlotDurationMins": 10,
+              "defaultTokenCapacity": 40,
+              "doctorQrSlug": "doc-30",
+              "isActive": true
+            }
+          ],
+          "receptionists": [
+            {
+              "id": "rec-30",
+              "organizationId": "org-20",
+              "clinicId": "clinic-25",
+              "name": "Receptionist 30",
+              "phone": "9800040030",
+              "email": "desk30@medcare.in",
+              "role": "RECEPTIONIST",
+              "desk": "Counter 3",
+              "isActive": true
+            }
+          ]
+        }
+      ],
+      "referralCode": null,
+      "clinicAdmin": {
+        "id": "cadmin-20",
+        "organizationId": "org-20",
+        "name": "Clinic Admin 20",
+        "phone": "9800010020",
+        "email": "admin20@medcare.in",
+        "role": "CLINIC_ADMIN",
+        "isActive": true
+      }
+    }
+  ],
+  "patients": [
+    {
+      "id": "pat-1",
+      "name": "Patient 1",
+      "phone": "9800050001",
+      "email": "patient1@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1990-01-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-2",
+      "name": "Patient 2",
+      "phone": "9800050002",
+      "email": "patient2@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1991-02-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-3",
+      "name": "Patient 3",
+      "phone": "9800050003",
+      "email": "patient3@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1992-03-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-4",
+      "name": "Patient 4",
+      "phone": "9800050004",
+      "email": "patient4@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1993-04-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-5",
+      "name": "Patient 5",
+      "phone": "9800050005",
+      "email": "patient5@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1994-05-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-6",
+      "name": "Patient 6",
+      "phone": "9800050006",
+      "email": "patient6@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1995-06-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-7",
+      "name": "Patient 7",
+      "phone": "9800050007",
+      "email": "patient7@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1996-07-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-8",
+      "name": "Patient 8",
+      "phone": "9800050008",
+      "email": "patient8@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1997-08-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-9",
+      "name": "Patient 9",
+      "phone": "9800050009",
+      "email": "patient9@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1998-09-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-10",
+      "name": "Patient 10",
+      "phone": "9800050010",
+      "email": "patient10@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1999-01-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-11",
+      "name": "Patient 11",
+      "phone": "9800050011",
+      "email": "patient11@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1990-02-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-12",
+      "name": "Patient 12",
+      "phone": "9800050012",
+      "email": "patient12@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1991-03-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-13",
+      "name": "Patient 13",
+      "phone": "9800050013",
+      "email": "patient13@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1992-04-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-14",
+      "name": "Patient 14",
+      "phone": "9800050014",
+      "email": "patient14@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1993-05-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-15",
+      "name": "Patient 15",
+      "phone": "9800050015",
+      "email": "patient15@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1994-06-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-16",
+      "name": "Patient 16",
+      "phone": "9800050016",
+      "email": "patient16@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1995-07-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-17",
+      "name": "Patient 17",
+      "phone": "9800050017",
+      "email": "patient17@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1996-08-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-18",
+      "name": "Patient 18",
+      "phone": "9800050018",
+      "email": "patient18@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1997-09-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-19",
+      "name": "Patient 19",
+      "phone": "9800050019",
+      "email": "patient19@example.com",
+      "gender": "MALE",
+      "dateOfBirth": "1998-01-15",
+      "role": "PATIENT",
+      "isActive": true
+    },
+    {
+      "id": "pat-20",
+      "name": "Patient 20",
+      "phone": "9800050020",
+      "email": "patient20@example.com",
+      "gender": "FEMALE",
+      "dateOfBirth": "1999-02-15",
+      "role": "PATIENT",
+      "isActive": true
+    }
+  ]
+}

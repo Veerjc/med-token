@@ -1,0 +1,119 @@
+<ion-content [fullscreen]="true" class="booking-content">
+  <div class="booking-wrap">
+    @if (isLoading()) {
+    <div class="state-box"><ion-spinner name="crescent" /></div>
+    } @else {
+    <header class="booking-header">
+      <span class="booking-header__icon" aria-hidden="true">🏥</span>
+      <div>
+        <h1 class="booking-header__clinic">{{ clinicName() }}</h1>
+        <span class="booking-header__location">📍 {{ clinicAddress() }}</span>
+      </div>
+    </header>
+
+    <section class="doc-card">
+      <div class="doc-card__avatar">👨‍⚕️</div>
+      <div class="doc-card__details">
+        <h2 class="doc-card__name">{{ doctorName() }}</h2>
+        <div class="doc-card__meta">🩺 {{ doctorSpecialty() }} • 🚪 {{ roomNumber() }}</div>
+        <med-status-badge variant="emerald" [pulse]="true">● In Consultation</med-status-badge>
+      </div>
+    </section>
+
+    @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <section class="section-block">
+      <h3 class="section-label">TODAY'S OPD SESSIONS</h3>
+      @if (sessions().length === 0) {
+      <div class="state-box">No active OPD sessions available today.</div>
+      } @else {
+      <div class="shift-list">
+        @for (sess of sessions(); track sess.id) {
+        <button
+          type="button"
+          class="shift-card"
+          [class.shift-card--active]="selectedSessionId() === sess.id"
+          (click)="selectedSessionId.set(sess.id)"
+        >
+          <span class="shift-card__icon">{{ getSessionIcon(sess.sessionType) }}</span>
+          <div class="shift-card__info">
+            <strong>{{ getSessionLabel(sess.sessionType) }}</strong>
+            <span>{{ sess.startTime }} – {{ sess.endTime }}</span>
+          </div>
+          <span class="shift-card__check"> {{ selectedSessionId() === sess.id ? '●' : '○' }} </span>
+        </button>
+        }
+      </div>
+      }
+    </section>
+
+    <section class="section-block">
+      <h3 class="section-label">PATIENT DETAILS</h3>
+      <div class="form-card">
+        <div class="field-group">
+          <label class="field-label" for="book-phone">Mobile Number (Required)</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">🇮🇳 +91</span>
+            <input
+              id="book-phone"
+              type="tel"
+              maxlength="10"
+              class="phone-input"
+              placeholder="98765 43210"
+              [ngModel]="phone()"
+              (ngModelChange)="phone.set($event)"
+            />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="book-name">Patient Name (Optional)</label>
+          <input
+            id="book-name"
+            type="text"
+            class="med-input"
+            placeholder="Full name"
+            [ngModel]="patientName()"
+            (ngModelChange)="patientName.set($event)"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="payment-card">
+      <div class="payment-card__header">
+        <div class="payment-card__left">
+          <span class="payment-card__label">TOTAL TO PAY</span>
+          <button type="button" class="payment-card__toggle" (click)="toggleBreakdown()">
+            {{ showBreakdown() ? 'Hide Breakdown ▴' : 'View Breakdown ▾' }}
+          </button>
+        </div>
+        <div class="payment-card__total">₹{{ totalFee() }}</div>
+      </div>
+
+      @if (showBreakdown()) {
+      <div class="payment-card__breakdown">
+        <div class="payment-card__row">
+          <span>Consultation Fee</span>
+          <span>₹{{ consultationFee() }}</span>
+        </div>
+        <div class="payment-card__row">
+          <span>Platform & Queue Service</span>
+          <span>₹{{ platformFee() }}</span>
+        </div>
+      </div>
+      }
+    </section>
+
+    <button
+      type="button"
+      class="med-btn med-btn--primary"
+      [disabled]="!isFormValid() || isSubmitting()"
+      (click)="submitBooking()"
+    >
+      {{ isSubmitting() ? 'Booking...' : 'Confirm Token • ₹' + totalFee() }}
+    </button>
+    }
+  </div>
+</ion-content>

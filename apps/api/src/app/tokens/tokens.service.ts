@@ -5,9 +5,11 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { QueueGateway } from '../queue/queue.gateway';
 import { randomBytes } from 'crypto';
 import {
   BookTokenDto,
@@ -26,7 +28,10 @@ import {
 @Injectable()
 export class TokensService {
   private readonly logger = new Logger(TokensService.name);
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly queueGateway?: QueueGateway,
+  ) {}
 
   /**
    * Database Failover Interceptor
@@ -60,48 +65,77 @@ export class TokensService {
   async resolveClinicQr(slug: string) {
     try {
       const today = new Date(`${new Date().toISOString().split('T')[0]}T00:00:00.000Z`);
-      const clinic = await this.prisma.clinic.findUnique({
-        where: { clinicQrSlug: slug },
-        include: {
-          organization: {
-            select: {
-              id: true,
-              name: true,
-              slug: true,
-              displayType: true,
-              logoUrl: true,
-            },
+      const clinicInclude = {
+        organization: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            displayType: true,
+            logoUrl: true,
           },
-          operatingHours: {
-            orderBy: { dayOfWeek: 'asc' },
-          },
-          doctors: {
-            where: { isActive: true },
-            include: {
-              user: {
-                select: {
-                  name: true,
-                  avatarUrl: true,
-                },
+        },
+        operatingHours: {
+          orderBy: { dayOfWeek: 'asc' as const },
+        },
+        doctors: {
+          where: { isActive: true },
+          include: {
+            user: {
+              select: {
+                name: true,
+                avatarUrl: true,
               },
-              department: true,
-              sessions: {
-                where: { date: today },
-                orderBy: { sessionType: 'asc' },
-                include: {
-                  _count: {
-                    select: { tokens: true },
-                  },
+            },
+            department: true,
+            sessions: {
+              where: { date: today },
+              orderBy: { sessionType: 'asc' as const },
+              include: {
+                _count: {
+                  select: { tokens: true },
                 },
               },
             },
           },
         },
+      };
+
+      const clinic = await this.prisma.clinic.findFirst({
+        where: {
+          OR: [{ clinicQrSlug: slug }, { id: slug }],
+        },
+        include: clinicInclude,
       });
-      if (!clinic) {
-        throw new NotFoundException(`Clinic with QR slug '${slug}' not found`);
+
+      if (clinic) {
+        return clinic;
       }
-      return clinic;
+
+      const doctor = await this.prisma.doctor.findFirst({
+        where: {
+          OR: [{ id: slug }, { qrSlug: slug }],
+        },
+        select: {
+          id: true,
+          clinicId: true,
+        },
+      });
+
+      if (doctor?.clinicId) {
+        const doctorClinic = await this.prisma.clinic.findUnique({
+          where: { id: doctor.clinicId },
+          include: clinicInclude,
+        });
+        if (doctorClinic) {
+          return {
+            ...doctorClinic,
+            matchedDoctorId: doctor.id,
+          };
+        }
+      }
+
+      throw new NotFoundException(`Clinic or Doctor for '${slug}' not found`);
     } catch (error) {
       this.handleDbError(error, `resolving clinic QR slug '${slug}'`);
     }
@@ -152,6 +186,7 @@ export class TokensService {
         include: {
           user: {
             select: {
+              id: true,
               name: true,
               avatarUrl: true,
             },
@@ -170,15 +205,39 @@ export class TokensService {
             where: { date: today },
             orderBy: { sessionType: 'asc' },
             include: {
-              _count: {
-                select: { tokens: true },
+              tokens: {
+                where: { status: { not: TokenStatus.CANCELLED } },
+                orderBy: { tokenNumber: 'asc' },
+                select: {
+                  id: true,
+                  tokenNumber: true,
+                  status: true,
+                  universalTrackingId: true,
+                },
               },
             },
           },
         },
         orderBy: [{ specialization: 'asc' }],
       });
-      return doctors;
+      return doctors.map(doc => ({
+        ...doc,
+        sessions: doc.sessions.map(session => {
+          const bookedCount = session.tokens.length;
+          const waitingCount = session.tokens.filter(t => t.status === TokenStatus.BOOKED).length;
+          const completedCount = session.tokens.filter(
+            t => t.status === TokenStatus.COMPLETED,
+          ).length;
+          return {
+            ...session,
+            bookedCount,
+            waitingCount,
+            completedCount,
+            remainingCapacity: Math.max(0, session.tokenCapacity - bookedCount),
+            _count: { tokens: bookedCount },
+          };
+        }),
+      }));
     } catch (error) {
       this.handleDbError(error, 'executing discovery search');
     }
@@ -249,7 +308,7 @@ export class TokensService {
       const platformFee = Math.round(consultationFee * (platformFeePercent / 100) * 100) / 100;
       const totalAmount = Math.round((consultationFee + platformFee) * 100) / 100;
       // Atomic token generation and payment creation
-      return await this.prisma.$transaction(async tx => {
+      const booked = await this.prisma.$transaction(async tx => {
         const lastToken = await tx.token.findFirst({
           where: { sessionId: dto.sessionId },
           orderBy: { tokenNumber: 'desc' },
@@ -299,9 +358,20 @@ export class TokensService {
         });
         return {
           ...token,
+          trackingId: token.universalTrackingId,
           payment,
         };
       });
+      this.queueGateway?.broadcastQueueStateUpdated(dto.sessionId, {
+        action: 'TOKEN_BOOKED',
+        tokenNumber: booked.tokenNumber,
+      });
+      this.queueGateway?.broadcastToDoctor(session.doctorId, 'queue:state_updated', {
+        sessionId: dto.sessionId,
+        action: 'TOKEN_BOOKED',
+        tokenNumber: booked.tokenNumber,
+      });
+      return booked;
     } catch (error) {
       this.handleDbError(error, 'booking patient token');
     }
@@ -359,7 +429,7 @@ export class TokensService {
       const platformFeePercent = Number(session.doctor.organization.platformFeePercent) || 3.0;
       const platformFee = Math.round(consultationFee * (platformFeePercent / 100) * 100) / 100;
       const totalAmount = consultationFee;
-      return await this.prisma.$transaction(async tx => {
+      const booked = await this.prisma.$transaction(async tx => {
         const lastToken = await tx.token.findFirst({
           where: { sessionId: dto.sessionId },
           orderBy: { tokenNumber: 'desc' },
@@ -402,9 +472,20 @@ export class TokensService {
         });
         return {
           ...token,
+          trackingId: token.universalTrackingId,
           payment,
         };
       });
+      this.queueGateway?.broadcastQueueStateUpdated(dto.sessionId, {
+        action: 'TOKEN_BOOKED',
+        tokenNumber: booked.tokenNumber,
+      });
+      this.queueGateway?.broadcastToDoctor(session.doctorId, 'queue:state_updated', {
+        sessionId: dto.sessionId,
+        action: 'TOKEN_BOOKED',
+        tokenNumber: booked.tokenNumber,
+      });
+      return booked;
     } catch (error) {
       this.handleDbError(error, 'processing counter walk-in booking');
     }
@@ -569,6 +650,87 @@ export class TokensService {
       });
     } catch (error) {
       this.handleDbError(error, `fetching tokens for session '${sessionId}'`);
+    }
+  }
+
+  /**
+   * 8. Get Authenticated Patient's Upcoming & Past Bookings
+   */
+  async getMyBookings(userId: string, phone?: string | null) {
+    try {
+      const whereClause = phone
+        ? { OR: [{ patientUserId: userId }, { patientPhone: phone }] }
+        : { patientUserId: userId };
+
+      const tokens = await this.prisma.token.findMany({
+        where: whereClause,
+        orderBy: [{ createdAt: 'desc' }],
+        include: {
+          doctor: {
+            include: {
+              user: { select: { name: true } },
+              department: { select: { name: true } },
+            },
+          },
+          clinic: {
+            select: { id: true, name: true, city: true },
+          },
+          session: {
+            select: {
+              id: true,
+              date: true,
+              sessionType: true,
+              status: true,
+              currentServingTokenNumber: true,
+            },
+          },
+        },
+      });
+
+      const activeStatuses = new Set<string>(['BOOKED', 'CALLED', 'SERVING', 'ON_HOLD']);
+
+      const upcoming: Array<Record<string, unknown>> = [];
+      const past: Array<Record<string, unknown>> = [];
+
+      for (const t of tokens) {
+        const rawDocName = t.doctor?.user?.name || 'Attending Doctor';
+        const doctorName = rawDocName.startsWith('Dr.') ? rawDocName : `Dr. ${rawDocName}`;
+        const servingNum = t.session.currentServingTokenNumber ?? 0;
+        const peopleAhead =
+          t.status === TokenStatus.SERVING || t.status === TokenStatus.CALLED
+            ? 0
+            : Math.max(0, t.tokenNumber - servingNum);
+
+        const item = {
+          id: t.id,
+          universalTrackingId: t.universalTrackingId,
+          tokenNumber: t.tokenNumber,
+          patientName: t.patientName,
+          status: t.status,
+          doctorName,
+          specialty: t.doctor?.department?.name || 'General OPD',
+          clinicName: t.clinic.name,
+          clinicCity: t.clinic.city,
+          sessionId: t.session.id,
+          sessionType: t.session.sessionType,
+          sessionDate: t.session.date,
+          currentServingTokenNumber: servingNum,
+          peopleAhead,
+          createdAt: t.createdAt,
+          checkupStartedAt: t.checkupStartedAt,
+        };
+
+        const isSessionEnded = String(t.session.status) === 'CLOSED';
+        if (activeStatuses.has(String(t.status)) && !isSessionEnded) {
+          upcoming.push(item);
+        } else {
+          past.push(item);
+        }
+      }
+
+      return { upcoming, past };
+    } catch (error) {
+      this.handleDbError(error, `fetching bookings for user '${userId}'`);
     }
   }
 }

@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -38,6 +39,35 @@ export class DoctorsController {
     return {
       success: true,
       message: 'Doctor profile created successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.CLINIC_ADMIN)
+  async updateDoctor(
+    @Param('id') id: string,
+    @Body() body: Partial<{ name: string; specialization: string; consultationFee: number }>,
+  ) {
+    const data = await this.doctorsService.updateDoctor(id, body);
+    return {
+      success: true,
+      message: 'Doctor profile updated successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.CLINIC_ADMIN)
+  async deleteDoctor(@Param('id') id: string) {
+    const data = await this.doctorsService.deleteDoctor(id);
+    return {
+      success: true,
+      message: 'Doctor profile deleted successfully',
       data,
       timestamp: new Date().toISOString(),
     };

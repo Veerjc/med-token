@@ -1,0 +1,178 @@
+<div class="bookings-page">
+  <div class="bookings-container">
+    <header class="bookings-header">
+      <div>
+        <h1 class="bookings-title">My Bookings</h1>
+        <p class="bookings-subtitle">Track live OPD tokens and review past consultations</p>
+      </div>
+      <button type="button" class="refresh-btn" (click)="loadBookings()">Refresh</button>
+    </header>
+
+    @if (isLoading()) {
+      <div class="state-card">Loading your bookings...</div>
+    } @else if (errorMessage()) {
+      <div class="state-card state-card--error">{{ errorMessage() }}</div>
+    } @else {
+      <!-- Section 1: Upcoming Bookings -->
+      <section class="bookings-section">
+        <div class="section-head">
+          <h2 class="section-title">Upcoming Bookings</h2>
+          <span class="section-count">{{ upcoming().length }}</span>
+        </div>
+
+        @if (upcoming().length === 0) {
+          <div class="empty-card">
+            <p class="empty-card__text">No upcoming OPD bookings right now.</p>
+            <button type="button" class="primary-btn" (click)="goToSearch()">Book a Token</button>
+          </div>
+        } @else {
+          <div class="booking-list">
+            @for (item of upcoming(); track item.id) {
+              <button
+                type="button"
+                class="booking-card booking-card--upcoming"
+                (click)="openLiveTracking(item.universalTrackingId)"
+              >
+                <div class="booking-card__token">#{{ item.tokenNumber }}</div>
+                <div class="booking-card__body">
+                  <div class="booking-card__top">
+                    <strong class="booking-card__doctor">{{ item.doctorName }}</strong>
+                    <med-status-badge [label]="item.status" variant="blue" />
+                  </div>
+                  <div class="booking-card__meta">{{ item.specialty }} • {{ item.clinicName }}</div>
+                  <div class="booking-card__live">
+                    <span class="ahead-pill">{{
+                      formatAheadText(item.peopleAhead, item.status)
+                    }}</span>
+                    <span class="track-cta">Live Tracking →</span>
+                  </div>
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Section 2: Past Bookings -->
+      <section class="bookings-section">
+        <button
+          type="button"
+          class="section-toggle"
+          (click)="togglePastBookings()"
+          [attr.aria-expanded]="isPastExpanded()"
+        >
+          <div class="section-head">
+            <h2 class="section-title">Past Bookings</h2>
+            <span class="section-count">{{ past().length }}</span>
+          </div>
+          <svg
+            class="section-chevron"
+            [class.section-chevron--expanded]="isPastExpanded()"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        @if (isPastExpanded()) {
+          @if (past().length === 0) {
+            <div class="empty-card">
+              <p class="empty-card__text">No past bookings yet.</p>
+            </div>
+          } @else {
+            <div class="booking-list">
+              @for (item of past(); track item.id) {
+                <button
+                  type="button"
+                  class="booking-card booking-card--past"
+                  (click)="openPastBookingDetails(item)"
+                >
+                  <div class="booking-card__token booking-card__token--muted">
+                    #{{ item.tokenNumber }}
+                  </div>
+                  <div class="booking-card__body">
+                    <div class="booking-card__top">
+                      <strong class="booking-card__doctor">{{ item.doctorName }}</strong>
+                      <med-status-badge
+                        [label]="item.status"
+                        [variant]="item.status === 'COMPLETED' ? 'emerald' : 'muted'"
+                      />
+                    </div>
+                    <div class="booking-card__meta">
+                      {{ item.clinicName }} • {{ item.sessionDate | date: 'mediumDate' }} •
+                      {{ item.sessionType }}
+                    </div>
+                  </div>
+                </button>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+  </div>
+</div>
+
+@if (selectedPastBooking(); as selected) {
+  <div class="past-detail-backdrop" role="dialog" aria-modal="true">
+    <div class="past-detail-modal">
+      <div class="past-detail-modal__header">
+        <h3 class="past-detail-modal__title">Booking Details</h3>
+        <span class="past-detail-modal__badge">#{{ selected.tokenNumber }}</span>
+      </div>
+      <div class="past-detail-modal__body">
+        <div class="detail-field">
+          <span class="detail-field__label">Booking ID</span>
+          <div class="detail-field__value detail-field__value--mono">
+            {{ selected.universalTrackingId || selected.id }}
+          </div>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-field">
+            <span class="detail-field__label">Token Number</span>
+            <div class="detail-field__value">#{{ selected.tokenNumber }}</div>
+          </div>
+          <div class="detail-field">
+            <span class="detail-field__label">Type</span>
+            <div class="detail-field__value">{{ selected.sessionType }}</div>
+          </div>
+        </div>
+        <div class="detail-field">
+          <span class="detail-field__label">Name</span>
+          <div class="detail-field__value">{{ selected.patientName || 'Patient' }}</div>
+        </div>
+        <div class="detail-field">
+          <span class="detail-field__label">Doctor</span>
+          <div class="detail-field__value">{{ selected.doctorName }}</div>
+        </div>
+        <div class="detail-field">
+          <span class="detail-field__label">Time of Booking</span>
+          <div class="detail-field__value">{{ selected.createdAt | date: 'medium' }}</div>
+        </div>
+        <div class="detail-field">
+          <span class="detail-field__label">Start of Consultation</span>
+          <div class="detail-field__value">
+            {{
+              selected.checkupStartedAt
+                ? (selected.checkupStartedAt | date: 'medium')
+                : 'Not started'
+            }}
+          </div>
+        </div>
+      </div>
+      <div class="past-detail-modal__actions">
+        <button type="button" class="detail-close-btn" (click)="closePastBookingDetails()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}

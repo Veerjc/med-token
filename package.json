@@ -7,6 +7,8 @@
     "dev:frontends": "nx run-many -t serve -p web mobile",
     "dev:api": "nx serve api",
     "dev:web": "nx serve web",
+    "dev:web:proxy": "nx serve web --configuration=proxy",
+    "dev:fullstack": "npm run docker:db:up && nx run-many -t serve -p api web",
     "dev:mobile": "nx serve mobile",
     "build:all": "CI=true nx run-many -t build",
     "test:all": "CI=true nx run-many -t test",
@@ -22,7 +24,11 @@
     "docker:all:down": "docker compose down",
     "docker:all:logs": "docker compose logs -f",
     "prepare": "husky",
-    "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma"
+    "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma",
+    "db:seed": "node scripts/seed-test-data.js",
+    "dev:roles": "node scripts/launch-roles.mjs",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui"
   },
   "private": true,
   "devDependencies": {
@@ -47,6 +53,7 @@
     "@nx/web": "24.0.2",
     "@nx/webpack": "24.0.2",
     "@nx/workspace": "24.0.2",
+    "@playwright/test": "^1.65.2",
     "@schematics/angular": "~22.2.0",
     "@swc/helpers": "~0.5.18",
     "@types/bcrypt": "^6.0.0",
@@ -99,6 +106,9 @@
     "@nestjs/platform-socket.io": "^11.2.11",
     "@nestjs/websockets": "^11.2.11",
     "@prisma/client": "^6.4.1",
+    "@types/qrcode": "^1.5.6",
+    "ag-grid-angular": "^37.0.0",
+    "ag-grid-community": "^37.0.0",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
@@ -107,8 +117,10 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "prisma": "^6.4.1",
+    "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4"
   }
 }

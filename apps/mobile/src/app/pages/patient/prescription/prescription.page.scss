@@ -1,0 +1,98 @@
+.rx-content {
+  --background: var(--med-bg, #f8fafc);
+}
+
+.rx-wrap {
+  padding: 16px 16px 96px;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rx-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--med-text-primary, #0f172a);
+}
+
+.rx-card {
+  background: var(--med-surface, #ffffff);
+  border: 1px solid var(--med-border, #e2e8f0);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--med-border, #e2e8f0);
+    font-size: 14px;
+
+    div {
+      font-size: 12px;
+      color: var(--med-text-muted, #64748b);
+    }
+  }
+}
+
+.token-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--med-primary-soft, #ccfbf1);
+  color: var(--med-primary, #0d9488);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.rx-patient {
+  font-size: 13px;
+  color: var(--med-text-secondary, #334155);
+}
+
+.rx-notes {
+  margin: 0;
+  font-size: 13px;
+  color: var(--med-text-primary, #0f172a);
+}
+
+.med-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.med-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--med-surface-elevated, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+
+  span {
+    font-size: 12px;
+    color: var(--med-text-muted, #64748b);
+  }
+}
+
+.empty-rx,
+.state-box {
+  padding: 20px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed var(--med-border, #cbd5e1);
+  color: var(--med-text-muted, #64748b);
+  font-size: 13px;
+
+  &--error {
+    color: var(--med-rose, #b91c1c);
+  }
+}

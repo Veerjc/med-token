@@ -1,0 +1,145 @@
+<main class="booking-page">
+  <div class="booking-container">
+    <!-- Header Row -->
+    <header class="booking-header">
+      <div class="booking-header__brand">
+        <span class="booking-header__icon" aria-hidden="true">🏥</span>
+        <div class="booking-header__titles">
+          <h1 class="booking-header__clinic">{{ clinicName() }}</h1>
+          <span class="booking-header__location">📍 {{ clinicAddress() }}</span>
+        </div>
+      </div>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="booking-error" role="alert">
+        <span>⚠️ {{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- 1. Doctor Profile Card -->
+    <section class="doc-card">
+      <div class="doc-card__avatar-wrapper">
+        <div class="doc-card__avatar">👨‍⚕️</div>
+        <span class="doc-card__status-dot" aria-hidden="true"></span>
+      </div>
+      <div class="doc-card__details">
+        <h2 class="doc-card__name">{{ doctorName() }}</h2>
+        <div class="doc-card__meta">
+          <span class="doc-card__specialty">🩺 {{ doctorSpecialty() }}</span>
+          <span class="doc-card__room">🚪 {{ roomNumber() }}</span>
+        </div>
+        <med-status-badge variant="emerald" [pulse]="true"> ● In Consultation </med-status-badge>
+      </div>
+    </section>
+
+    <!-- 2. Shift Selector -->
+    <section class="section-group">
+      <h3 class="section-group__title">TODAY'S OPD SESSIONS</h3>
+      <div class="shift-selector">
+        @for (sess of sessions(); track sess.id) {
+          <button
+            type="button"
+            class="shift-card"
+            [class.shift-card--active]="selectedSessionId() === sess.id"
+            (click)="selectSession(sess.id)"
+          >
+            <div class="shift-card__icon">
+              {{ getSessionIcon(sess.sessionType) }}
+            </div>
+            <div class="shift-card__info">
+              <span class="shift-card__title">
+                {{ getSessionLabel(sess.sessionType) }}
+              </span>
+              <span class="shift-card__time">{{ sess.startTime }} – {{ sess.endTime }}</span>
+            </div>
+            <div class="shift-card__check" aria-hidden="true">
+              {{ selectedSessionId() === sess.id ? '●' : '○' }}
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- 3. Patient Details Form -->
+    <section class="section-group">
+      <h3 class="section-group__title">PATIENT DETAILS</h3>
+      <div class="form-card">
+        <div class="form-group">
+          <label class="form-group__label" for="phoneInput">Mobile Number (Required)</label>
+          <div class="form-group__input-wrapper">
+            <span class="form-group__prefix">🇮🇳 +91</span>
+            <input
+              id="phoneInput"
+              type="tel"
+              class="form-group__input"
+              maxlength="10"
+              placeholder="98765 43210"
+              [ngModel]="phone()"
+              (ngModelChange)="phone.set($event)"
+              autocomplete="tel-national"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-group__label" for="nameInput">Patient Name (Optional)</label>
+          <input
+            id="nameInput"
+            type="text"
+            class="form-group__input"
+            placeholder="e.g. Rahul Sharma"
+            [ngModel]="patientName()"
+            (ngModelChange)="patientName.set($event)"
+            autocomplete="name"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Transparent Payment Summary -->
+    <section class="payment-card">
+      <div class="payment-card__header">
+        <div class="payment-card__left">
+          <span class="payment-card__label">TOTAL TO PAY</span>
+          <button type="button" class="payment-card__toggle-btn" (click)="toggleBreakdown()">
+            {{ showBreakdown() ? 'Hide Breakdown ▴' : 'View Breakdown ▾' }}
+          </button>
+        </div>
+        <div class="payment-card__total">₹{{ totalFee() }}</div>
+      </div>
+
+      @if (showBreakdown()) {
+        <div class="payment-card__breakdown">
+          <div class="payment-card__row">
+            <span>Consultation Fee</span>
+            <span>₹{{ consultationFee() }}</span>
+          </div>
+          <div class="payment-card__row">
+            <span>Platform & Queue Service</span>
+            <span>₹{{ platformFee() }}</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- 5. Floating / Sticky High-Affordance CTA -->
+    <div class="cta-wrapper">
+      <button
+        type="button"
+        class="cta-btn"
+        [disabled]="!isFormValid() || isSubmitting()"
+        (click)="submitBooking()"
+      >
+        @if (isSubmitting()) {
+          <span>Generating Token...</span>
+        } @else {
+          <span>⚡ GET TOKEN • ₹{{ totalFee() }}</span>
+        }
+      </button>
+      <div class="cta-guarantee">
+        <span>🔒 256-Bit Encrypted • Free cancellation before OPD start</span>
+      </div>
+    </div>
+  </div>
+</main>

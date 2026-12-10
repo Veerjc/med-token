@@ -15,7 +15,9 @@
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
-      "@medical-proj/shared-models": ["./libs/shared/models/src/index.ts"]
+      "@medical-proj/shared-models": ["./libs/shared/models/src/index.ts"],
+      "@medical-proj/shared-ui": ["./libs/shared/ui/src/index.ts"],
+      "@medical-proj/shared-data-access": ["./libs/shared/data-access/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

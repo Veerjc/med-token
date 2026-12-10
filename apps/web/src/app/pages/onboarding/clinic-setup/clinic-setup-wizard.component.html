@@ -1,0 +1,431 @@
+<div class="setup-page">
+  <div class="setup-container">
+    <!-- 1. HEADER & SLIM 4-SEGMENT PROGRESS -->
+    <header class="setup-header">
+      <div class="header-titles">
+        <span class="header-badge">📦 ON-SITE CLINIC SETUP (3-MIN SETUP)</span>
+        <h1 class="header-title">Clinic Setup Wizard & QR Standee Generator</h1>
+      </div>
+
+      <!-- 4-Segment Progress Bar -->
+      <div class="progress-box">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" [style.width.%]="(activeStep() / 4) * 100"></div>
+        </div>
+        <div class="steps-nav">
+          <button
+            type="button"
+            class="step-lbl-btn"
+            [class.step-lbl-btn--active]="activeStep() === 1"
+            (click)="setStep(1)"
+          >
+            🏥 1. Clinic
+          </button>
+          <button
+            type="button"
+            class="step-lbl-btn"
+            [class.step-lbl-btn--active]="activeStep() === 2"
+            (click)="setStep(2)"
+          >
+            🩺 2. Doctors
+          </button>
+          <button
+            type="button"
+            class="step-lbl-btn"
+            [class.step-lbl-btn--active]="activeStep() === 3"
+            (click)="setStep(3)"
+          >
+            ⏰ 3. Timetable
+          </button>
+          <button
+            type="button"
+            class="step-lbl-btn"
+            [class.step-lbl-btn--active]="activeStep() === 4"
+            (click)="setStep(4)"
+          >
+            📦 4. Standee Kit
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN 2-COLUMN COMMAND STATION -->
+    <div class="setup-layout">
+      <!-- Left Column: Touch Form -->
+      <main class="form-column">
+        <!-- STEP 1: Clinic Profile -->
+        @if (activeStep() === 1) {
+          <section class="step-card">
+            <div class="card-title-group">
+              <span class="card-step-badge">Step 1 of 4</span>
+              <h2 class="card-main-title">Clinic / Facility Profile</h2>
+              <span class="card-subtitle"
+                >Facility name, physical location, and custom entrance standee URL</span
+              >
+            </div>
+
+            <div class="inputs-stack">
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-name-input"
+                  >Clinic / Outpatient Center Name</label
+                >
+                <input
+                  id="clinic-name-input"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="clinicName()"
+                  (ngModelChange)="clinicName.set($event)"
+                />
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-city-field">City</label>
+                <input
+                  id="clinic-city-field"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="clinicCity()"
+                  (ngModelChange)="clinicCity.set($event)"
+                />
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-addr-field">Physical Address</label>
+                <input
+                  id="clinic-addr-field"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="clinicAddress()"
+                  (ngModelChange)="clinicAddress.set($event)"
+                />
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-slug-field"
+                  >Entrance QR Standee URL Slug</label
+                >
+                <div class="slug-wrap">
+                  <span class="slug-prefix">medtoken.in/qr/</span>
+                  <input
+                    id="clinic-slug-field"
+                    type="text"
+                    class="slug-input"
+                    [ngModel]="clinicSlug()"
+                    (ngModelChange)="clinicSlug.set($event)"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 2: Doctors & Fees -->
+        @if (activeStep() === 2) {
+          <section class="step-card">
+            <div class="card-title-group">
+              <span class="card-step-badge">Step 2 of 4</span>
+              <h2 class="card-main-title">Doctor Profiles & Consultation Fees</h2>
+              <span class="card-subtitle"
+                >Physician credentials, 1-tap specialty chips, and dual consultation fees</span
+              >
+            </div>
+
+            <div class="inputs-stack">
+              <div class="multi-input-row">
+                <div class="input-block flex-2">
+                  <label class="input-lbl" for="doc-name-input">Doctor Full Name</label>
+                  <input
+                    id="doc-name-input"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="doctorName()"
+                    (ngModelChange)="doctorName.set($event)"
+                  />
+                </div>
+                <div class="input-block flex-1">
+                  <label class="input-lbl" for="doc-room-input">Assigned Room</label>
+                  <input
+                    id="doc-room-input"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="roomNumber()"
+                    (ngModelChange)="roomNumber.set($event)"
+                  />
+                </div>
+              </div>
+
+              <!-- Specialty Chips -->
+              <div class="input-block">
+                <span class="input-lbl">Specialty Category (1-Tap Selection)</span>
+                <div class="chips-cloud">
+                  @for (spec of specialties; track spec) {
+                    <button
+                      type="button"
+                      class="spec-chip"
+                      [class.spec-chip--active]="selectedSpecialty() === spec"
+                      (click)="selectSpecialty(spec)"
+                    >
+                      {{ spec }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Dual Fee Presets + Custom Box -->
+              <div class="fee-card">
+                <label class="input-lbl" for="custom-fee-field">Consultation Fee</label>
+                <div class="presets-row">
+                  @for (fee of feePresets; track fee) {
+                    <button
+                      type="button"
+                      class="fee-pill"
+                      [class.fee-pill--active]="consultationFee() === fee"
+                      (click)="selectFee(fee)"
+                    >
+                      ₹{{ fee }}
+                    </button>
+                  }
+                </div>
+                <div class="custom-fee-row">
+                  <span class="rupee-symbol">₹</span>
+                  <input
+                    id="custom-fee-field"
+                    type="number"
+                    class="custom-fee-field"
+                    [ngModel]="consultationFee()"
+                    (ngModelChange)="updateCustomFee($event)"
+                    placeholder="Custom fee..."
+                  />
+                </div>
+
+                <div class="transparent-fee-note">
+                  💡 Patient Pays: ₹{{ consultationFee() }} + ₹{{ platformFee }} tech fee =
+                  <strong>₹{{ totalPatientFee() }} Total</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 3: Timetable & Operating Shifts -->
+        @if (activeStep() === 3) {
+          <section class="step-card">
+            <div class="card-title-group">
+              <span class="card-step-badge">Step 3 of 4</span>
+              <h2 class="card-main-title">Operating Shifts & Weekly Timetable</h2>
+              <span class="card-subtitle"
+                >Active consultation days, morning/evening shifts, and token capacity</span
+              >
+            </div>
+
+            <div class="inputs-stack">
+              <!-- Days of Week Circles -->
+              <div class="input-block">
+                <span class="input-lbl">Active OPD Days of Week</span>
+                <div class="days-circles-row">
+                  @for (day of daysOfWeek; track day) {
+                    <button
+                      type="button"
+                      class="day-dot"
+                      [class.day-dot--active]="activeDays().includes(day)"
+                      (click)="toggleDay(day)"
+                    >
+                      {{ day }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Shift Toggles -->
+              <div class="shifts-stack">
+                <label class="shift-card-toggle">
+                  <input
+                    type="checkbox"
+                    [ngModel]="morningShift()"
+                    (ngModelChange)="morningShift.set($event)"
+                  />
+                  <div class="shift-info">
+                    <span class="shift-name">🌅 Morning Shift</span>
+                    <span class="shift-time">09:00 AM – 01:00 PM (4h)</span>
+                  </div>
+                </label>
+
+                <label class="shift-card-toggle">
+                  <input
+                    type="checkbox"
+                    [ngModel]="eveningShift()"
+                    (ngModelChange)="eveningShift.set($event)"
+                  />
+                  <div class="shift-info">
+                    <span class="shift-name">🌙 Evening Shift</span>
+                    <span class="shift-time">05:00 PM – 09:00 PM (4h)</span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Capacity Stepper -->
+              <div class="capacity-box">
+                <span class="input-lbl">Max Token Capacity per Shift</span>
+                <div class="stepper-ctrl">
+                  <button type="button" class="stepper-btn" (click)="adjustCapacity(-5)">−</button>
+                  <span class="stepper-count">{{ shiftCapacity() }} Tokens</span>
+                  <button type="button" class="stepper-btn" (click)="adjustCapacity(+5)">+</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 4: Standee Kit Orders -->
+        @if (activeStep() === 4) {
+          <section class="step-card">
+            <div class="card-title-group">
+              <span class="card-step-badge">Step 4 of 4</span>
+              <h2 class="card-main-title">Physical QR Standee & Activation Kit</h2>
+              <span class="card-subtitle"
+                >Print or order laser-cut acrylic counter standees for your clinic entrance</span
+              >
+            </div>
+
+            <div class="kit-options-stack">
+              <div class="format-switcher-row">
+                <button
+                  type="button"
+                  class="format-pill"
+                  [class.format-pill--active]="standeeFormat() === 'A5'"
+                  (click)="setStandeeFormat('A5')"
+                >
+                  A5 Counter Acrylic (148 × 210 mm)
+                </button>
+                <button
+                  type="button"
+                  class="format-pill"
+                  [class.format-pill--active]="standeeFormat() === 'A4'"
+                  (click)="setStandeeFormat('A4')"
+                >
+                  A4 Wall Frame (210 × 297 mm)
+                </button>
+              </div>
+
+              <div class="kit-action-cards">
+                <div class="kit-card">
+                  <span class="kit-card__icon">🖨️</span>
+                  <div class="kit-card__meta">
+                    <h3 class="kit-card__title">Download Print-Ready Vector PDF</h3>
+                    <span class="kit-card__desc"
+                      >High-contrast 300 DPI vector PDF ready for local acrylic printing</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="kit-btn kit-btn--download"
+                    (click)="downloadStandeePdf()"
+                  >
+                    Download PDF
+                  </button>
+                </div>
+
+                <div class="kit-card">
+                  <span class="kit-card__icon">📦</span>
+                  <div class="kit-card__meta">
+                    <h3 class="kit-card__title">Order Free MedToken Starter Standee Kit</h3>
+                    <span class="kit-card__desc"
+                      >Includes 1× A5 Laser-Cut Acrylic Standee + 10× Waiting Lounge stickers</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="kit-btn kit-btn--order"
+                    (click)="orderPhysicalStandee()"
+                    [disabled]="isOrderPlaced()"
+                  >
+                    {{ isOrderPlaced() ? '✓ Order Placed' : 'Order Free Kit' }}
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="launch-btn" (click)="launchLiveFacility()">
+                🚀 Complete Setup & Open Front Desk ➔
+              </button>
+            </div>
+          </section>
+        }
+
+        <!-- Sticky Bottom Navigation Bar -->
+        <footer class="bottom-nav-bar">
+          <button
+            type="button"
+            class="nav-action-btn nav-action-btn--back"
+            [disabled]="activeStep() === 1"
+            (click)="prevStep()"
+          >
+            ← Back
+          </button>
+          <button type="button" class="nav-action-btn nav-action-btn--next" (click)="nextStep()">
+            {{ activeStep() === 4 ? 'Complete Setup ➔' : 'Next Step ➔' }}
+          </button>
+        </footer>
+      </main>
+
+      <!-- Right Column: Live Acrylic Standee Mockup Preview -->
+      <aside class="standee-column">
+        <div class="standee-mockup-frame">
+          <div class="standee-acrylic-plate">
+            <!-- Acrylic Standee Bevels & Brand -->
+            <div class="standee-brand-top">
+              <span class="standee-logo-icon">🏥</span>
+              <h2 class="standee-clinic-name">{{ clinicName() }}</h2>
+              <span class="standee-clinic-address">{{ clinicAddress() }}</span>
+            </div>
+
+            <!-- High-Contrast QR Code Simulated -->
+            <div class="standee-qr-hero">
+              <div class="qr-matrix-sim">
+                <div class="qr-corner qr-corner--tl"></div>
+                <div class="qr-corner qr-corner--tr"></div>
+                <div class="qr-corner qr-corner--bl"></div>
+                <span class="qr-center-text">SCAN ME</span>
+              </div>
+              <span class="qr-tagline">⚡ Point Camera to Take OPD Token</span>
+            </div>
+
+            <!-- 3-Step Patient Scan Guide -->
+            <div class="scan-guide">
+              <div class="guide-step">
+                <span class="guide-num">1</span>
+                <span class="guide-text">Point camera & tap link</span>
+              </div>
+              <div class="guide-step">
+                <span class="guide-num">2</span>
+                <span class="guide-text">Select {{ doctorName() }}</span>
+              </div>
+              <div class="guide-step">
+                <span class="guide-num">3</span>
+                <span class="guide-text">Track queue from lounge</span>
+              </div>
+            </div>
+
+            <!-- Doctor Spotlight on Standee -->
+            <div class="standee-doc-bar">
+              <span class="standee-doc-room">{{ roomNumber() }}</span>
+              <div class="standee-doc-meta">
+                <span class="standee-doc-name">{{ doctorName() }}</span>
+                <span class="standee-doc-spec"
+                  >{{ selectedSpecialty() }} • Fee: ₹{{ consultationFee() }}</span
+                >
+              </div>
+            </div>
+
+            <div class="standee-footer">
+              <span>POWERED BY MEDTOKEN • NO APP DOWNLOAD REQUIRED</span>
+            </div>
+          </div>
+
+          <div class="standee-format-tag">
+            FORMAT: {{ standeeFormat() }} ACRYLIC (LIVE DUAL-THEME PREVIEW)
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>

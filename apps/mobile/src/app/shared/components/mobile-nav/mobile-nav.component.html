@@ -1,0 +1,56 @@
+@if (isVisible()) {
+  <nav class="mobile-bottom-nav" aria-label="Primary navigation">
+    <div class="nav-tabs">
+      @for (tab of tabs(); track tab.route) {
+        <a [routerLink]="tab.route" routerLinkActive="nav-tab--active" class="nav-tab">
+          {{ tab.label }}
+        </a>
+      }
+    </div>
+
+    <div class="profile-wrap">
+      <button
+        type="button"
+        class="avatar-btn"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="isMenuOpen()"
+        aria-label="Open profile menu"
+      >
+        {{ userInitials() }}
+      </button>
+
+      @if (isMenuOpen()) {
+        <div class="profile-popover">
+          <div class="profile-meta">
+            <strong class="profile-name">{{
+              authService.currentUser()?.name || authService.currentUser()?.email || 'User'
+            }}</strong>
+            <span class="profile-role">{{ authService.currentUser()?.role }}</span>
+          </div>
+
+          <button type="button" class="menu-item" (click)="navigateTo(manageRoute())">
+            Manage
+          </button>
+
+          <button type="button" class="menu-item menu-item--theme" (click)="theme.toggleTheme()">
+            <span>Theme</span>
+            <span class="theme-pill">{{
+              theme.activeMode() === 'dark' ? '🌙 Dark' : '☀️ Light'
+            }}</span>
+          </button>
+
+          @if (showBookingQr()) {
+            <div class="menu-qr-wrap">
+              <span class="menu-qr-label">Quick Booking QR</span>
+              <app-qr-code [slug]="qrSlug()" />
+            </div>
+          }
+
+          <button type="button" class="menu-item menu-item--danger" (click)="signOut()">
+            Sign Out
+          </button>
+        </div>
+      }
+    </div>
+  </nav>
+}

@@ -35,57 +35,8 @@ import { AppointmentDto } from '@medical-proj/shared-models';
     IonItem,
     IonLabel,
   ],
-  template: `
-    <ion-header [translucent]="true">
-      <ion-toolbar color="primary">
-        <ion-title>Medical App</ion-title>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content [fullscreen]="true" class="ion-padding">
-      <ion-card>
-        <ion-card-header>
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <ion-card-subtitle>Patient Portal</ion-card-subtitle>
-            <ion-badge color="success">System Online</ion-badge>
-          </div>
-          <ion-card-title>Welcome to CareSync</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          Your secure cross-platform medical companion built with Angular, Ionic, and Capacitor.
-        </ion-card-content>
-      </ion-card>
-
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Next Appointment</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <ion-list>
-            <ion-item lines="none">
-              <ion-label>
-                <h3>
-                  Status: <strong>{{ nextAppointment().status }}</strong>
-                </h3>
-                <p>Time: {{ nextAppointment().scheduledAt }}</p>
-                <p>Notes: {{ nextAppointment().notes }}</p>
-              </ion-label>
-            </ion-item>
-          </ion-list>
-          <ion-button expand="block" color="primary" style="margin-top: 10px;">
-            Book New Appointment
-          </ion-button>
-        </ion-card-content>
-      </ion-card>
-    </ion-content>
-  `,
-  styles: [
-    `
-      ion-content {
-        --background: #f8fafc;
-      }
-    `,
-  ],
+  templateUrl: './home.page.html',
+  styleUrl: './home.page.scss',
 })
 export class HomePage {
   protected nextAppointment = signal<AppointmentDto>({

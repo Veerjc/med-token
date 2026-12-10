@@ -1,0 +1,163 @@
+<main class="wallet-page">
+  <div class="wallet-container">
+    <!-- Header -->
+    <header class="wallet-header">
+      <div class="wallet-header__user">
+        <span class="wallet-header__avatar" aria-hidden="true">👤</span>
+        <div class="wallet-header__info">
+          <h1 class="wallet-header__name">{{ patientName() }}</h1>
+          <span class="wallet-header__phone">{{ patientPhone() }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. Active Live Token Hero Card (Screen P3 Bridge) -->
+    @if (activeToken(); as active) {
+      <section class="active-card">
+        <div class="active-card__top">
+          <div class="active-card__title-row">
+            <span class="active-card__tag">🎫 TODAY'S ACTIVE TOKEN</span>
+            <span class="active-card__token">#{{ active.tokenNumber }}</span>
+          </div>
+          <med-status-badge variant="emerald" [pulse]="true">
+            ● Serving #{{ active.servingToken }}
+          </med-status-badge>
+        </div>
+
+        <div class="active-card__details">
+          <h2 class="active-card__doctor">{{ active.doctorName }}</h2>
+          <span class="active-card__clinic"
+            >🩺 {{ active.specialty }} • {{ active.clinicName }}</span
+          >
+          <span class="active-card__queue"
+            >⏱️ {{ active.tokensAhead }} Ahead • Est. Wait: ~{{ active.estimatedWaitMins }}</span
+          >
+        </div>
+
+        <button
+          type="button"
+          class="active-card__track-btn"
+          (click)="trackLiveToken(active.trackingId)"
+        >
+          <span>Track Live Turn in Real-Time ➔</span>
+        </button>
+      </section>
+    }
+
+    <!-- 2. MedToken Health Wallet (Screen P2 Bridge) -->
+    <section class="wallet-card">
+      <div class="wallet-card__header">
+        <div class="wallet-card__icon">💳</div>
+        <div class="wallet-card__titles">
+          <span class="wallet-card__label">MEDTOKEN HEALTH WALLET</span>
+          <h2 class="wallet-card__balance">₹{{ walletBalance() }}</h2>
+        </div>
+        <span class="wallet-card__badge">VERIFIED</span>
+      </div>
+
+      <p class="wallet-card__desc">
+        Refund credit auto-applies towards consultation & platform fees on your next booking.
+      </p>
+
+      <button type="button" class="wallet-card__book-btn" (click)="bookDoctor()">
+        <span>🩺 Book Doctor & Use Credit ➔</span>
+      </button>
+    </section>
+
+    <!-- 3. Consultation History & Health Records -->
+    <section class="history-section">
+      <div class="history-header">
+        <h3 class="history-header__title">CONSULTATION RECORDS</h3>
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button
+            type="button"
+            class="tab-btn"
+            [class.tab-btn--active]="activeFilter() === 'ALL'"
+            (click)="setFilter('ALL')"
+          >
+            All ({{ consultations().length }})
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.tab-btn--active]="activeFilter() === 'PRESCRIPTIONS'"
+            (click)="setFilter('PRESCRIPTIONS')"
+          >
+            Prescriptions
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.tab-btn--active]="activeFilter() === 'REFUNDS'"
+            (click)="setFilter('REFUNDS')"
+          >
+            Refunds
+          </button>
+        </div>
+      </div>
+
+      <!-- Visits List -->
+      <div class="consultation-list">
+        @for (item of filteredConsultations(); track item.id) {
+          <article class="visit-card">
+            <div class="visit-card__top">
+              <span class="visit-card__date">{{ item.date }}</span>
+              @if (item.status === 'COMPLETED') {
+                <med-status-badge variant="emerald" [pulse]="false"> Completed </med-status-badge>
+              } @else {
+                <med-status-badge variant="blue" [pulse]="false"> Refunded </med-status-badge>
+              }
+            </div>
+
+            <div class="visit-card__doctor-row">
+              <h4 class="visit-card__doctor">{{ item.doctorName }}</h4>
+              <span class="visit-card__token">Token #{{ item.tokenCode }}</span>
+            </div>
+            <span class="visit-card__clinic">{{ item.specialty }} • {{ item.clinicName }}</span>
+
+            @if (item.medicationSummary) {
+              <div class="visit-card__meds">
+                {{ item.medicationSummary }}
+              </div>
+            }
+
+            @if (item.refundAmount) {
+              <div class="visit-card__refund-note">
+                +₹{{ item.refundAmount }} Credited to MedToken Wallet
+              </div>
+            }
+
+            <!-- Card Actions -->
+            <div class="visit-card__actions">
+              @if (item.status === 'COMPLETED') {
+                <button
+                  type="button"
+                  class="action-pill action-pill--rx"
+                  (click)="viewPrescription(item.tokenCode)"
+                >
+                  📄 View Rx (P4)
+                </button>
+                <button
+                  type="button"
+                  class="action-pill action-pill--rebook"
+                  (click)="bookDoctor(item.doctorSlug)"
+                >
+                  🔄 Re-Book Doctor
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="action-pill action-pill--search"
+                  (click)="bookDoctor()"
+                >
+                  🔍 Find Another Doctor
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  </div>
+</main>

@@ -10,6 +10,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateDoctorDto, CreateDoctorHolidayDto, SetDoctorScheduleDto } from './dto/doctor.dto';
 import { UserRole } from '@medical-proj/shared-models';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class DoctorsService {
@@ -42,42 +43,55 @@ export class DoctorsService {
 
   async createDoctor(dto: CreateDoctorDto) {
     try {
-      // 1. Verify User exists
-      const user = await this.prisma.user.findUnique({
-        where: { id: dto.userId },
-      });
-      if (!user) {
-        throw new NotFoundException(`User with ID '${dto.userId}' not found`);
-      }
-      // 2. Check if User already has a Doctor profile
-      const existingDoctorUser = await this.prisma.doctor.findUnique({
-        where: { userId: dto.userId },
-      });
-      if (existingDoctorUser) {
-        throw new ConflictException(
-          `User '${dto.userId}' is already assigned to a Doctor profile (${existingDoctorUser.id})`,
-        );
-      }
-      // 3. Verify Organization exists
-      const org = await this.prisma.organization.findUnique({
-        where: { id: dto.organizationId },
-      });
-      if (!org) {
-        throw new NotFoundException(`Organization with ID '${dto.organizationId}' not found`);
-      }
-      // 4. Verify Clinic exists & belongs to Organization
+      // 1. Verify Clinic exists & derive Organization ID
       const clinic = await this.prisma.clinic.findUnique({
         where: { id: dto.clinicId },
       });
       if (!clinic) {
         throw new NotFoundException(`Clinic with ID '${dto.clinicId}' not found`);
       }
-      if (clinic.organizationId !== dto.organizationId) {
+
+      const organizationId = dto.organizationId || clinic.organizationId;
+      if (clinic.organizationId !== organizationId) {
         throw new BadRequestException(
-          `Clinic '${dto.clinicId}' does not belong to organization '${dto.organizationId}'`,
+          `Clinic '${dto.clinicId}' does not belong to organization '${organizationId}'`,
         );
       }
-      // 5. Verify Department (if provided)
+
+      // 2. Verify User if userId is provided; otherwise validate phone for new user creation
+      if (dto.userId) {
+        const user = await this.prisma.user.findUnique({
+          where: { id: dto.userId },
+        });
+        if (!user) {
+          throw new NotFoundException(`User with ID '${dto.userId}' not found`);
+        }
+        const existingDoctorUser = await this.prisma.doctor.findUnique({
+          where: { userId: dto.userId },
+        });
+        if (existingDoctorUser) {
+          throw new ConflictException(
+            `User '${dto.userId}' is already assigned to a Doctor profile (${existingDoctorUser.id})`,
+          );
+        }
+      } else {
+        if (!dto.phone) {
+          throw new BadRequestException('Either userId or phone is required to create a doctor');
+        }
+        const existingUser = await this.prisma.user.findFirst({
+          where: {
+            OR: [
+              { phone: dto.phone.trim() },
+              ...(dto.email ? [{ email: dto.email.trim().toLowerCase() }] : []),
+            ],
+          },
+        });
+        if (existingUser) {
+          throw new ConflictException('A user with this phone or email already exists');
+        }
+      }
+
+      // 3. Verify Department (if provided)
       if (dto.departmentId) {
         const dept = await this.prisma.department.findUnique({
           where: { id: dto.departmentId },
@@ -85,33 +99,91 @@ export class DoctorsService {
         if (!dept) {
           throw new NotFoundException(`Department with ID '${dto.departmentId}' not found`);
         }
-        if (dept.organizationId !== dto.organizationId) {
+        if (dept.organizationId !== organizationId) {
           throw new BadRequestException(
-            `Department '${dto.departmentId}' does not belong to organization '${dto.organizationId}'`,
+            `Department '${dto.departmentId}' does not belong to organization '${organizationId}'`,
           );
         }
       }
-      // 6. Check unique QR slug collision
-      const existingSlug = await this.prisma.doctor.findUnique({
-        where: { doctorQrSlug: dto.doctorQrSlug },
-      });
-      if (existingSlug) {
-        throw new ConflictException(`Doctor QR slug '${dto.doctorQrSlug}' is already taken`);
-      }
-      // 7. Atomic transaction: promote User role & create Doctor entity
-      return await this.prisma.$transaction(async tx => {
-        await tx.user.update({
-          where: { id: dto.userId },
-          data: {
-            role: UserRole.DOCTOR,
-            organizationId: dto.organizationId,
-            clinicId: dto.clinicId,
-          },
+
+      // 4. Check unique QR slug collision (if provided)
+      const providedSlug = dto.doctorQrSlug?.trim().toLowerCase();
+      if (providedSlug) {
+        const existingSlug = await this.prisma.doctor.findUnique({
+          where: { doctorQrSlug: providedSlug },
         });
-        return await tx.doctor.create({
+        if (existingSlug) {
+          throw new ConflictException(`Doctor QR slug '${providedSlug}' is already taken`);
+        }
+      }
+
+      const doctorInclude = {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            email: true,
+            role: true,
+          },
+        },
+        clinic: {
+          select: {
+            id: true,
+            name: true,
+            city: true,
+            clinicQrSlug: true,
+          },
+        },
+        organization: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        department: true,
+      };
+
+      // 5. Atomic transaction: create/promote User & create Doctor entity
+      let temporaryPassword: string | undefined;
+      const result = await this.prisma.$transaction(async tx => {
+        let userId = dto.userId;
+        if (userId) {
+          await tx.user.update({
+            where: { id: userId },
+            data: {
+              role: UserRole.DOCTOR,
+              organizationId,
+              clinicId: dto.clinicId,
+            },
+          });
+        } else {
+          const chars = Math.random().toString(36).slice(2, 6).toUpperCase();
+          const digits = Math.floor(1000 + Math.random() * 9000);
+          temporaryPassword = `Med@${chars}${digits}`;
+          const passwordHash = await bcrypt.hash(temporaryPassword, 10);
+
+          const createdUser = await tx.user.create({
+            data: {
+              name: dto.name?.trim() || 'Doctor',
+              phone: dto.phone!.trim(),
+              email: dto.email?.trim().toLowerCase() || null,
+              passwordHash,
+              mustChangePassword: true,
+              role: UserRole.DOCTOR,
+              organizationId,
+              clinicId: dto.clinicId,
+              isActive: true,
+            },
+          });
+          userId = createdUser.id;
+        }
+
+        const doctor = await tx.doctor.create({
           data: {
-            userId: dto.userId,
-            organizationId: dto.organizationId,
+            userId,
+            organizationId,
             clinicId: dto.clinicId,
             departmentId: dto.departmentId,
             specialization: dto.specialization,
@@ -124,46 +196,93 @@ export class DoctorsService {
             consultationFee: dto.consultationFee ?? 0.0,
             defaultSlotDurationMins: dto.defaultSlotDurationMins ?? 10,
             defaultTokenCapacity: dto.defaultTokenCapacity ?? 30,
-            doctorQrSlug: dto.doctorQrSlug,
+            doctorQrSlug:
+              providedSlug || `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           },
-          include: {
-            user: {
-              select: {
-                id: true,
-                name: true,
-                phone: true,
-                email: true,
-                role: true,
-              },
-            },
-            clinic: {
-              select: {
-                id: true,
-                name: true,
-                city: true,
-                clinicQrSlug: true,
-              },
-            },
-            organization: {
-              select: {
-                id: true,
-                name: true,
-                slug: true,
-              },
-            },
-            department: true,
-          },
+          include: doctorInclude,
         });
+
+        if (!providedSlug) {
+          return tx.doctor.update({
+            where: { id: doctor.id },
+            data: { doctorQrSlug: doctor.id },
+            include: doctorInclude,
+          });
+        }
+
+        return doctor;
       });
+
+      return {
+        ...result,
+        ...(temporaryPassword ? { temporaryPassword } : {}),
+      };
     } catch (error) {
       this.handleDbError(error, 'creating doctor profile');
     }
   }
 
+  async updateDoctor(
+    id: string,
+    dto: Partial<{ name: string; specialization: string; consultationFee: number }>,
+  ) {
+    try {
+      const doc = await this.prisma.doctor.findUnique({
+        where: { id },
+        select: { id: true, userId: true },
+      });
+      if (!doc) {
+        throw new NotFoundException(`Doctor with ID '${id}' not found`);
+      }
+      if (dto.name !== undefined) {
+        await this.prisma.user.update({
+          where: { id: doc.userId },
+          data: { name: dto.name.trim() },
+        });
+      }
+      return await this.prisma.doctor.update({
+        where: { id },
+        data: {
+          ...(dto.specialization !== undefined
+            ? { specialization: dto.specialization.trim() }
+            : {}),
+          ...(dto.consultationFee !== undefined ? { consultationFee: dto.consultationFee } : {}),
+        },
+      });
+    } catch (error) {
+      this.handleDbError(error, `updating doctor '${id}'`);
+    }
+  }
+
+  async deleteDoctor(id: string) {
+    try {
+      return await this.prisma.doctor.update({
+        where: { id },
+        data: { deletedAt: new Date(), isActive: false },
+      });
+    } catch (error) {
+      this.handleDbError(error, `deleting doctor '${id}'`);
+    }
+  }
+
+  private todaySessionsInclude() {
+    const today = new Date(`${new Date().toISOString().split('T')[0]}T00:00:00.000Z`);
+    return {
+      where: { date: today },
+      orderBy: { sessionType: 'asc' as const },
+      include: {
+        _count: {
+          select: { tokens: true },
+        },
+      },
+    };
+  }
+
   /**
    * 2. Retrieve Doctor Details by ID
    * Includes User contact info, Clinic, Organization, Department,
-   * active Weekly Shifts (`DoctorScheduleShift`), and upcoming Leaves (`DoctorHoliday`).
+   * active Weekly Shifts (`DoctorScheduleShift`), upcoming Leaves (`DoctorHoliday`),
+   * and today's OPD Sessions (`DoctorSession`).
    */
 
   async getDoctor(id: string) {
@@ -212,6 +331,7 @@ export class DoctorsService {
             },
             orderBy: { date: 'asc' },
           },
+          sessions: this.todaySessionsInclude(),
         },
       });
       if (!doctor) {
@@ -261,6 +381,7 @@ export class DoctorsService {
             where: { isActive: true },
             orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
           },
+          sessions: this.todaySessionsInclude(),
         },
       });
       if (!doctor) {

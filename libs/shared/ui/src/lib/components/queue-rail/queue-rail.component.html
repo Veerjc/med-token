@@ -1,0 +1,65 @@
+<div
+  class="queue-rail"
+  [class.queue-rail--amber]="isAmberAlert()"
+  [class.queue-rail--serving]="isServing()"
+  role="region"
+  aria-label="Pictorial Queue Rail Tracker"
+>
+  <!-- Sub-Header Station Labels -->
+  <div class="queue-rail__top-labels" aria-hidden="true">
+    <span>👨‍⚕️ In Room</span>
+    <span>Live Queue Line</span>
+    <span>👤 You</span>
+  </div>
+
+  <!-- Interactive Visual Track Row -->
+  <div class="queue-rail__track-row">
+    <!-- Connecting Background Rail Line -->
+    <div class="queue-rail__line" aria-hidden="true"></div>
+
+    <!-- Station 1: Doctor / Current Serving Patient -->
+    <div class="queue-rail__station queue-rail__station--doctor">
+      <div class="queue-rail__bubble queue-rail__bubble--doctor">
+        <span class="queue-rail__bubble-icon" aria-hidden="true">👨‍⚕️</span>
+        <span class="queue-rail__bubble-token">{{ formattedServing() }}</span>
+      </div>
+      <span class="queue-rail__caption">In Room</span>
+    </div>
+
+    <!-- Center Station: People in Line Silhouettes -->
+    <div class="queue-rail__center">
+      @if (isServing()) {
+        <div class="queue-rail__serving-pill">● Your Consultation is Active</div>
+      } @else if (tokensAhead() === 0) {
+        <div class="queue-rail__next-pill">⚡ You Are Next In Line!</div>
+      } @else {
+        <div class="queue-rail__avatar-row" [class.queue-rail__avatar-row--amber]="isAmberAlert()">
+          @for (avatar of visibleAvatars(); track avatar) {
+            <span class="queue-rail__avatar" aria-hidden="true">👤</span>
+          }
+          @if (excessCount() > 0) {
+            <span class="queue-rail__excess">+{{ excessCount() }}</span>
+          }
+        </div>
+        <span class="queue-rail__ahead-pill"> {{ tokensAhead() }} Ahead </span>
+      }
+    </div>
+
+    <!-- Station 2: The User's Token -->
+    <div
+      class="queue-rail__station queue-rail__station--you"
+      [class.queue-rail__station--amber]="isAmberAlert()"
+      [class.queue-rail__station--serving]="isServing()"
+    >
+      <div
+        class="queue-rail__bubble queue-rail__bubble--you"
+        [class.queue-rail__bubble--amber]="isAmberAlert()"
+        [class.queue-rail__bubble--serving]="isServing()"
+      >
+        <span class="queue-rail__bubble-icon" aria-hidden="true">👤</span>
+        <span class="queue-rail__bubble-token">{{ formattedMine() }}</span>
+      </div>
+      <span class="queue-rail__caption">You</span>
+    </div>
+  </div>
+</div>

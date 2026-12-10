@@ -1,0 +1,54 @@
+<ion-content [fullscreen]="true" class="tracking-content">
+  <div class="tracking-wrap">
+    @if (isLoading()) {
+    <div class="state-box"><ion-spinner name="crescent" /></div>
+    } @else if (errorMessage()) {
+    <div class="state-box state-box--error">{{ errorMessage() }}</div>
+    } @else {
+    <med-token-hero-card
+      [tokenNumber]="tokenNumber()"
+      [bookingId]="trackingCode()"
+      [status]="status()"
+      [tokensAhead]="tokensAhead()"
+      [estimatedWaitMins]="estimatedWaitMins()"
+      [doctorName]="doctorName()"
+      [roomNumber]="roomNumber()"
+      [clinicName]="clinicName()"
+    />
+
+    <med-queue-rail
+      [servingToken]="servingToken()"
+      [myToken]="tokenNumber()"
+      [tokensAhead]="tokensAhead()"
+      [isServing]="status() === 'SERVING'"
+    />
+
+    @if (isAmberAlert()) {
+    <div class="alert-card" role="alert">
+      🔔 Your turn is approaching — {{ tokensAhead() }} ahead. Please proceed to
+      <strong>{{ roomNumber() }}</strong>.
+    </div>
+    }
+
+    <a
+      class="med-btn med-btn--outline"
+      [href]="clinicMapUrl()"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="text-decoration: none"
+    >
+      📍 Get Directions to Clinic
+    </a>
+
+    @if (status() === 'WAITING') {
+    <button
+      type="button"
+      class="med-btn med-btn--danger"
+      [disabled]="isCancelling()"
+      (click)="cancelToken()"
+    >
+      {{ isCancelling() ? 'Cancelling...' : 'Cancel Token' }}
+    </button>
+    } }
+  </div>
+</ion-content>

@@ -42,6 +42,7 @@ export interface UserDto {
   organizationId?: string | null;
   clinicId?: string | null;
   isActive?: boolean;
+  mustChangePassword?: boolean;
   createdAt: string;
   updatedAt?: string;
 

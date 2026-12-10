@@ -1,17 +1,24 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiResponse, UserRole } from '@medical-proj/shared-models';
 import { ClinicsService } from './clinics.service';
-import { CreateClinicDto, CreateClinicHolidayDto, CreateOrganizationDto } from './dto/clinic.dto';
+import {
+  CreateClinicDto,
+  CreateClinicHolidayDto,
+  CreateOnboardingPartnerDto,
+  CreateOrganizationDto,
+} from './dto/clinic.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -40,6 +47,169 @@ export class ClinicsController {
     return {
       success: true,
       message: 'Organization registered successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * GET /api/organizations/search?q=...
+   * Public typeahead search for existing organization brand names and org-ids.
+   */
+  @Get('organizations/search')
+  async searchOrganizations(
+    @Query('q') q = '',
+  ): Promise<ApiResponse<Awaited<ReturnType<ClinicsService['searchOrganizations']>>>> {
+    const data = await this.clinicsService.searchOrganizations(q);
+    return {
+      success: true,
+      message: 'Organizations searched successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * POST /api/organizations/partners
+   * Create an Onboarding Partner account with auto-generated referral code.
+   * Restricted to: SUPER_ADMIN.
+   */
+  @Post('organizations/partners')
+  @HttpCode(HttpStatus.CREATED)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async createPartner(
+    @Body() dto: CreateOnboardingPartnerDto,
+  ): Promise<ApiResponse<Awaited<ReturnType<ClinicsService['createPartner']>>>> {
+    const data = await this.clinicsService.createPartner(dto);
+    return {
+      success: true,
+      message: 'Onboarding partner created successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * GET /api/organizations/partners/search?q=...
+   * Public typeahead search for active Field Partners / Referral Codes.
+   */
+  @Get('organizations/partners/search')
+  async searchPartners(
+    @Query('q') q = '',
+  ): Promise<ApiResponse<Awaited<ReturnType<ClinicsService['searchPartners']>>>> {
+    const data = await this.clinicsService.searchPartners(q);
+    return {
+      success: true,
+      message: 'Onboarding partners searched successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * GET /api/organizations/directory/all
+   * Master directory feed for Super Admin Console.
+   */
+  @Get('organizations/directory/all')
+  async getMasterDirectory(): Promise<
+    ApiResponse<Awaited<ReturnType<ClinicsService['getMasterDirectory']>>>
+  > {
+    const data = await this.clinicsService.getMasterDirectory();
+    return {
+      success: true,
+      message: 'Master directory retrieved successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Patch('organizations/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async updateOrganization(@Param('id') id: string, @Body() body: any) {
+    const data = await this.clinicsService.updateOrganization(id, body);
+    return {
+      success: true,
+      message: 'Organization updated successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Delete('organizations/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async deleteOrganization(@Param('id') id: string) {
+    const data = await this.clinicsService.deleteOrganization(id);
+    return {
+      success: true,
+      message: 'Organization deleted successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Patch('clinics/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async updateClinic(@Param('id') id: string, @Body() body: any) {
+    const data = await this.clinicsService.updateClinic(id, body);
+    return {
+      success: true,
+      message: 'Clinic updated successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Delete('clinics/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async deleteClinic(@Param('id') id: string) {
+    const data = await this.clinicsService.deleteClinic(id);
+    return {
+      success: true,
+      message: 'Clinic deleted successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Post('organizations/directory/doctors')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async createDirectoryDoctor(@Body() body: any) {
+    const data = await this.clinicsService.createDirectoryDoctor(body);
+    return {
+      success: true,
+      message: 'Doctor created successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Patch('organizations/directory/doctors/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async updateDirectoryDoctor(@Param('id') id: string, @Body() body: any) {
+    const data = await this.clinicsService.updateDirectoryDoctor(id, body);
+    return {
+      success: true,
+      message: 'Doctor updated successfully',
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  @Delete('organizations/directory/doctors/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  async deleteDirectoryDoctor(@Param('id') id: string) {
+    const data = await this.clinicsService.deleteDirectoryDoctor(id);
+    return {
+      success: true,
+      message: 'Doctor deleted successfully',
       data,
       timestamp: new Date().toISOString(),
     };

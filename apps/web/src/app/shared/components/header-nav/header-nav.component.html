@@ -1,0 +1,73 @@
+@if (isVisible()) {
+  <header class="global-nav">
+    <div class="nav-inner">
+      <a [routerLink]="homeRoute()" class="brand-link">
+        <span class="brand-dot"></span>
+        <span class="brand-text">MedToken</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        @for (link of navLinks(); track link.route) {
+          <a [routerLink]="link.route" routerLinkActive="nav-link--active" class="nav-link">
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      @if (authService.isAuthenticated()) {
+        <div class="profile-menu-wrap">
+          <button
+            type="button"
+            class="profile-avatar-btn"
+            (click)="toggleMenu()"
+            [attr.aria-expanded]="isMenuOpen()"
+            aria-label="Open profile menu"
+          >
+            {{ userInitials() }}
+          </button>
+
+          @if (isMenuOpen()) {
+            <div class="profile-dropdown">
+              <div class="profile-meta">
+                <strong class="profile-name">{{
+                  authService.currentUser()?.name || authService.currentUser()?.email || 'User'
+                }}</strong>
+                <span class="profile-role">{{ authService.currentUser()?.role }}</span>
+              </div>
+
+              <button type="button" class="menu-item" (click)="navigateTo(manageRoute())">
+                Manage
+              </button>
+
+              <button
+                type="button"
+                class="menu-item menu-item--theme"
+                (click)="theme.toggleTheme()"
+              >
+                <span>Theme</span>
+                <span class="theme-pill">{{
+                  theme.activeMode() === 'dark' ? '🌙 Dark' : '☀️ Light'
+                }}</span>
+              </button>
+
+              @if (showBookingQr()) {
+                <div class="menu-qr-wrap">
+                  <span class="menu-qr-label">Quick Booking QR</span>
+                  <med-qr-code [slug]="qrSlug()" />
+                </div>
+              }
+
+              <button type="button" class="menu-item" (click)="navigateTo(historyRoute())">
+                History
+              </button>
+
+              <button type="button" class="menu-item menu-item--danger" (click)="signOut()">
+                Sign Out
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </header>
+}

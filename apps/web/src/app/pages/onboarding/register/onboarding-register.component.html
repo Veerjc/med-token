@@ -1,0 +1,1542 @@
+<div class="onboarding-page">
+  <div class="onboarding-container">
+    <!-- 1. TOP HEADER & MODE SWITCHER -->
+    <header class="page-header">
+      <div class="brand-titles">
+        <span class="brand-badge">⚡ MEDTOKEN HEALTHCARE ONBOARDING</span>
+        <h1 class="brand-name">Healthcare Facility Architecture</h1>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="mode-switcher">
+        <button
+          type="button"
+          class="mode-tab"
+          [class.mode-tab--active]="currentMode() === 'GUIDED_WIZARD'"
+          (click)="setMode('GUIDED_WIZARD')"
+        >
+          🌟 Guided Setup
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          [class.mode-tab--active]="currentMode() === 'DIRECT_MANAGEMENT'"
+          (click)="setMode('DIRECT_MANAGEMENT')"
+        >
+          ⚡ Direct Console
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- MODE A: GUIDED WALKTHROUGH WIZARD (DAY 1)                  -->
+    <!-- ========================================================== -->
+    @if (currentMode() === 'GUIDED_WIZARD') {
+      <main class="wizard-frame">
+        <!-- 5-Segment Progress Bar -->
+        <div class="progress-bar-container">
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="(wizardStep() / 5) * 100"></div>
+          </div>
+          <div class="steps-nav">
+            <button
+              type="button"
+              class="step-nav-btn"
+              [class.step-nav-btn--active]="wizardStep() === 1"
+              (click)="goToStep(1)"
+            >
+              1. Admin
+            </button>
+            <button
+              type="button"
+              class="step-nav-btn"
+              [class.step-nav-btn--active]="wizardStep() === 2"
+              (click)="goToStep(2)"
+            >
+              2. Brand
+            </button>
+            <button
+              type="button"
+              class="step-nav-btn"
+              [class.step-nav-btn--active]="wizardStep() === 3"
+              (click)="goToStep(3)"
+            >
+              3. Clinic
+            </button>
+            <button
+              type="button"
+              class="step-nav-btn"
+              [class.step-nav-btn--active]="wizardStep() === 4"
+              (click)="goToStep(4)"
+            >
+              4. Doctors
+            </button>
+            <button
+              type="button"
+              class="step-nav-btn"
+              [class.step-nav-btn--active]="wizardStep() === 5"
+              (click)="goToStep(5)"
+            >
+              5. Staff
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 1: Admin & Attribution -->
+        @if (wizardStep() === 1) {
+          <section class="wizard-card">
+            <div class="card-head">
+              <span class="card-step-num">Step 1 of 5</span>
+              <h2 class="card-title">Hospital Administrator & Partner Attribution</h2>
+              <p class="card-desc">
+                Set up master credentials with mandatory Dual OTP verification
+              </p>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-block">
+                <label class="input-lbl" for="admin-name">Admin Full Name</label>
+                <input
+                  id="admin-name"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="adminName()"
+                  (ngModelChange)="adminName.set($event)"
+                  (blur)="adminNameTouched.set(true)"
+                  placeholder="Dr. Sunil Varma"
+                />
+                @if (adminNameError()) {
+                  <span class="otp-error-msg">{{ adminNameError() }}</span>
+                }
+              </div>
+
+              <!-- Dual OTP Row: Mobile + Email -->
+              <div class="dual-otp-row">
+                <div class="otp-box">
+                  <label class="input-lbl" for="admin-phone">Admin Mobile (SMS OTP)</label>
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="isAdminPhoneVerified()"
+                  >
+                    <span class="prefix">+91</span>
+                    <input
+                      id="admin-phone"
+                      type="tel"
+                      maxlength="10"
+                      class="text-input-clean"
+                      [ngModel]="adminPhone()"
+                      (ngModelChange)="onPhoneInput('admin', $event)"
+                      (blur)="adminPhoneTouched.set(true); checkPhoneAvailability('admin')"
+                      placeholder="9876543210"
+                      [disabled]="isAdminPhoneVerified()"
+                    />
+                    @if (!isAdminPhoneVerified() && isAdminPhoneValid() && !adminPhoneExists()) {
+                      <button type="button" class="otp-btn" (click)="requestOtp('admin', 'mobile')">
+                        {{ isAdminPhoneOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (isAdminPhoneVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (adminPhoneValidationError()) {
+                    <span class="otp-error-msg">{{ adminPhoneValidationError() }}</span>
+                  }
+                  @if (isAdminPhoneOtpSent() && !isAdminPhoneVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="adminPhoneOtpInput()"
+                        (ngModelChange)="adminPhoneOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('admin', 'mobile')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (adminPhoneOtpError()) {
+                      <span class="otp-error-msg">{{ adminPhoneOtpError() }}</span>
+                    }
+                  }
+                </div>
+
+                <div class="otp-box">
+                  <label class="input-lbl" for="admin-email">Admin Email (Email OTP)</label>
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="isAdminEmailVerified()"
+                  >
+                    <input
+                      id="admin-email"
+                      type="email"
+                      class="text-input-clean"
+                      [ngModel]="adminEmail()"
+                      (ngModelChange)="onEmailInput('admin', $event)"
+                      (blur)="adminEmailTouched.set(true); checkEmailAvailability('admin')"
+                      placeholder="admin@citycare.com"
+                      [disabled]="isAdminEmailVerified()"
+                    />
+                    @if (!isAdminEmailVerified() && isAdminEmailValid() && !adminEmailExists()) {
+                      <button type="button" class="otp-btn" (click)="requestOtp('admin', 'email')">
+                        {{ isAdminEmailOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (isAdminEmailVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (adminEmailValidationError()) {
+                    <span class="otp-error-msg">{{ adminEmailValidationError() }}</span>
+                  }
+                  @if (isAdminEmailOtpSent() && !isAdminEmailVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="adminEmailOtpInput()"
+                        (ngModelChange)="adminEmailOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('admin', 'email')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (adminEmailOtpError()) {
+                      <span class="otp-error-msg">{{ adminEmailOtpError() }}</span>
+                    }
+                  }
+                </div>
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="admin-pwd">Admin Password</label>
+                <input
+                  id="admin-pwd"
+                  type="password"
+                  class="text-input"
+                  [ngModel]="adminPassword()"
+                  (ngModelChange)="adminPassword.set($event)"
+                  (blur)="adminPasswordTouched.set(true)"
+                  placeholder="Min 8 chars, include letter & number"
+                />
+                @if (adminPasswordError()) {
+                  <span class="otp-error-msg">{{ adminPasswordError() }}</span>
+                }
+              </div>
+
+              <!-- Attribution Detection -->
+              <div class="attribution-card typeahead-wrap">
+                <div class="info-label-row">
+                  <label class="input-lbl" for="partner-id"
+                    >Field Partner / Agent Referral Code (Optional)</label
+                  >
+                  <button
+                    type="button"
+                    class="info-icon-btn"
+                    (click)="toggleCommissionInfo()"
+                    [attr.aria-expanded]="isCommissionInfoOpen()"
+                    aria-label="Show commission details"
+                    title="View commission details"
+                  >
+                    i
+                  </button>
+                </div>
+                <input
+                  id="partner-id"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="onboardingPersonId()"
+                  (ngModelChange)="onPartnerInput($event)"
+                  (blur)="partnerTouched.set(true); showPartnerDropdown.set(false)"
+                  placeholder="Leave blank for Direct Onboarding or search partner..."
+                  autocomplete="off"
+                />
+                @if (showPartnerDropdown() && partnerSearchResults().length > 0) {
+                  <div class="typeahead-dropdown">
+                    @for (partner of partnerSearchResults(); track partner.id) {
+                      <button
+                        type="button"
+                        class="typeahead-item"
+                        (mousedown)="selectPartner(partner)"
+                      >
+                        <span>{{ partner.name }}</span>
+                        <span class="typeahead-org-id">{{ partner.referralCode }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+                @if (partnerError()) {
+                  <span class="otp-error-msg">{{ partnerError() }}</span>
+                }
+                @if (isCommissionInfoOpen()) {
+                  <div
+                    class="attribution-badge"
+                    [class.attribution-badge--partner]="!isDirectOnboarding()"
+                  >
+                    🏷️ {{ partnerAttributionLabel() }}
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 2: Organization Brand & Model -->
+        @if (wizardStep() === 2) {
+          <section class="wizard-card">
+            <div class="card-head">
+              <span class="card-step-num">Step 2 of 5</span>
+              <h2 class="card-title">Organization Brand & Healthcare Model</h2>
+              <p class="card-desc">Select facility operating tier and unique web slug</p>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-block typeahead-wrap">
+                <label class="input-lbl" for="org-name">Organization Brand Name</label>
+                <input
+                  id="org-name"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="orgName()"
+                  (ngModelChange)="onOrgNameInput($event)"
+                  (blur)="orgNameTouched.set(true)"
+                  placeholder="City Care Health Network"
+                  autocomplete="off"
+                />
+                @if (showOrgDropdown() && orgSearchResults().length > 0) {
+                  <div class="typeahead-dropdown">
+                    @for (org of orgSearchResults(); track org.id) {
+                      <button
+                        type="button"
+                        class="typeahead-item"
+                        (mousedown)="selectOrganization(org)"
+                      >
+                        <span>{{ org.name }}</span>
+                        <span class="typeahead-org-id">{{ org.id }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+                @if (orgNameError()) {
+                  <span class="otp-error-msg">{{ orgNameError() }}</span>
+                }
+              </div>
+
+              <div class="models-grid">
+                <button
+                  type="button"
+                  class="model-card"
+                  [class.model-card--active]="orgModel() === 'SOLO_CLINIC'"
+                  (click)="orgModel.set('SOLO_CLINIC')"
+                >
+                  <span class="model-icon">🩺</span>
+                  <span class="model-title">Solo Clinic</span>
+                  <span class="model-desc">Single-doctor private practice</span>
+                </button>
+                <button
+                  type="button"
+                  class="model-card"
+                  [class.model-card--active]="orgModel() === 'POLYCLINIC'"
+                  (click)="orgModel.set('POLYCLINIC')"
+                >
+                  <span class="model-icon">🏥</span>
+                  <span class="model-title">Polyclinic</span>
+                  <span class="model-desc">Multi-specialty outpatient center</span>
+                </button>
+                <button
+                  type="button"
+                  class="model-card"
+                  [class.model-card--active]="orgModel() === 'HOSPITAL'"
+                  (click)="orgModel.set('HOSPITAL')"
+                >
+                  <span class="model-icon">🏢</span>
+                  <span class="model-title">Hospital</span>
+                  <span class="model-desc">Multi-department healthcare facility</span>
+                </button>
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="org-slug">Brand Web URL (Optional)</label>
+                <div class="slug-preview">
+                  <span>medtoken.in/org/</span>
+                  <input
+                    id="org-slug"
+                    type="text"
+                    class="slug-field"
+                    [ngModel]="orgSlug()"
+                    (ngModelChange)="orgSlug.set($event)"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 3: Clinic / Branch / Department -->
+        @if (wizardStep() === 3) {
+          <section class="wizard-card">
+            <div class="card-head">
+              <span class="card-step-num">Step 3 of 5</span>
+              <h2 class="card-title">Clinic & OPD Branch Configuration</h2>
+              <p class="card-desc">Define your first physical branch and standee QR code</p>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-branch-name">Branch / OPD Facility Name</label>
+                <input
+                  id="clinic-branch-name"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="clinicName()"
+                  (ngModelChange)="clinicName.set($event)"
+                  (blur)="clinicNameTouched.set(true)"
+                />
+                @if (clinicNameError()) {
+                  <span class="otp-error-msg">{{ clinicNameError() }}</span>
+                }
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-city-input">City</label>
+                <input
+                  id="clinic-city-input"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="clinicCity()"
+                  (ngModelChange)="clinicCity.set($event)"
+                  (blur)="clinicCityTouched.set(true)"
+                />
+                @if (clinicCityError()) {
+                  <span class="otp-error-msg">{{ clinicCityError() }}</span>
+                }
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-addr-input">Physical Address</label>
+                <input
+                  id="clinic-addr-input"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="clinicAddress()"
+                  (ngModelChange)="clinicAddress.set($event)"
+                  (blur)="clinicAddressTouched.set(true)"
+                />
+                @if (clinicAddressError()) {
+                  <span class="otp-error-msg">{{ clinicAddressError() }}</span>
+                }
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="clinic-qr-slug-input">Entrance Standee QR Slug</label>
+                <div class="slug-preview">
+                  <span>medtoken.in/qr/</span>
+                  <input
+                    id="clinic-qr-slug-input"
+                    type="text"
+                    class="slug-field"
+                    [ngModel]="clinicSlug()"
+                    (ngModelChange)="clinicSlug.set($event)"
+                    (blur)="clinicSlugTouched.set(true)"
+                  />
+                </div>
+                @if (clinicSlugError()) {
+                  <span class="otp-error-msg">{{ clinicSlugError() }}</span>
+                }
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 4: Doctor Profiles & Dual Fee Sync -->
+        @if (wizardStep() === 4) {
+          <section class="wizard-card">
+            <div class="card-head">
+              <span class="card-step-num">Step 4 of 5</span>
+              <h2 class="card-title">Initial Doctor Profile & Consultation Fees</h2>
+              <p class="card-desc">Configure doctor credentials, shifts, and dual fee selection</p>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-block">
+                <label class="input-lbl" for="doctor-full-name">Doctor Name & Room</label>
+                <div class="multi-row">
+                  <input
+                    id="doctor-full-name"
+                    type="text"
+                    class="text-input flex-3"
+                    [ngModel]="doctorName()"
+                    (ngModelChange)="doctorName.set($event)"
+                    (blur)="doctorNameTouched.set(true)"
+                    placeholder="Dr. Sarah Jenkins"
+                  />
+                  <input
+                    type="text"
+                    class="text-input flex-1"
+                    [ngModel]="doctorRoom()"
+                    (ngModelChange)="doctorRoom.set($event)"
+                    placeholder="Room 1A"
+                  />
+                </div>
+                @if (doctorNameError()) {
+                  <span class="otp-error-msg">{{ doctorNameError() }}</span>
+                }
+              </div>
+
+              <!-- Dual OTP for Doctor -->
+              <div class="dual-otp-row">
+                <div class="otp-box">
+                  <label class="input-lbl" for="doctor-phone-input">Doctor Mobile (SMS OTP)</label>
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="isDoctorPhoneVerified()"
+                  >
+                    <span class="prefix">+91</span>
+                    <input
+                      id="doctor-phone-input"
+                      type="tel"
+                      maxlength="10"
+                      class="text-input-clean"
+                      [ngModel]="doctorPhone()"
+                      (ngModelChange)="onPhoneInput('doctor', $event)"
+                      (blur)="doctorPhoneTouched.set(true); checkPhoneAvailability('doctor')"
+                      [disabled]="isDoctorPhoneVerified()"
+                    />
+                    @if (!isDoctorPhoneVerified() && isDoctorPhoneValid() && !doctorPhoneExists()) {
+                      <button
+                        type="button"
+                        class="otp-btn"
+                        (click)="requestOtp('doctor', 'mobile')"
+                      >
+                        {{ isDoctorPhoneOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (isDoctorPhoneVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (doctorPhoneValidationError()) {
+                    <span class="otp-error-msg">{{ doctorPhoneValidationError() }}</span>
+                  }
+                  @if (isDoctorPhoneOtpSent() && !isDoctorPhoneVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="doctorPhoneOtpInput()"
+                        (ngModelChange)="doctorPhoneOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('doctor', 'mobile')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (doctorPhoneOtpError()) {
+                      <span class="otp-error-msg">{{ doctorPhoneOtpError() }}</span>
+                    }
+                  }
+                </div>
+
+                <div class="otp-box">
+                  <label class="input-lbl" for="doctor-email-input"
+                    >Doctor Email (Clinical Notes OTP)</label
+                  >
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="isDoctorEmailVerified()"
+                  >
+                    <input
+                      id="doctor-email-input"
+                      type="email"
+                      class="text-input-clean"
+                      [ngModel]="doctorEmail()"
+                      (ngModelChange)="onEmailInput('doctor', $event)"
+                      (blur)="doctorEmailTouched.set(true); checkEmailAvailability('doctor')"
+                      [disabled]="isDoctorEmailVerified()"
+                    />
+                    @if (!isDoctorEmailVerified() && isDoctorEmailValid() && !doctorEmailExists()) {
+                      <button type="button" class="otp-btn" (click)="requestOtp('doctor', 'email')">
+                        {{ isDoctorEmailOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (isDoctorEmailVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (doctorEmailValidationError()) {
+                    <span class="otp-error-msg">{{ doctorEmailValidationError() }}</span>
+                  }
+                  @if (isDoctorEmailOtpSent() && !isDoctorEmailVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="doctorEmailOtpInput()"
+                        (ngModelChange)="doctorEmailOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('doctor', 'email')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (doctorEmailOtpError()) {
+                      <span class="otp-error-msg">{{ doctorEmailOtpError() }}</span>
+                    }
+                  }
+                </div>
+              </div>
+
+              <!-- DUAL CONSULTATION FEE SELECTION (PRESETS + NUMERIC BOX) -->
+              <div class="dual-fee-section">
+                <label class="input-lbl" for="custom-fee-input"
+                  >Consultation Fee (Dual Selection)</label
+                >
+                <div class="fee-presets-row">
+                  @for (preset of feePresets; track preset) {
+                    <button
+                      type="button"
+                      class="fee-preset-pill"
+                      [class.fee-preset-pill--active]="consultationFee() === preset"
+                      (click)="selectFeePreset(preset)"
+                    >
+                      ₹{{ preset }}
+                    </button>
+                  }
+                </div>
+
+                <div class="custom-fee-input-wrap">
+                  <span class="currency-tag">₹</span>
+                  <input
+                    id="custom-fee-input"
+                    type="number"
+                    class="custom-fee-input"
+                    [ngModel]="consultationFee()"
+                    (ngModelChange)="updateCustomFee($event)"
+                    placeholder="Type custom fee..."
+                  />
+                  <span class="custom-fee-hint">💡 Tap preset or type custom fee</span>
+                </div>
+              </div>
+
+              <!-- Shifts & Capacity -->
+              <div class="shifts-row">
+                <label class="shift-check">
+                  <input
+                    type="checkbox"
+                    [ngModel]="morningShift()"
+                    (ngModelChange)="morningShift.set($event)"
+                  />
+                  <span>🌅 Morning Shift (09:00 - 13:00)</span>
+                </label>
+                <label class="shift-check">
+                  <input
+                    type="checkbox"
+                    [ngModel]="eveningShift()"
+                    (ngModelChange)="eveningShift.set($event)"
+                  />
+                  <span>🌙 Evening Shift (17:00 - 21:00)</span>
+                </label>
+              </div>
+
+              <div class="dual-fee-section">
+                <label class="input-lbl" for="custom-capacity-input"
+                  >Token Capacity per Shift (Dual Selection)</label
+                >
+                <div class="fee-presets-row">
+                  @for (cap of capacityPresets; track cap) {
+                    <button
+                      type="button"
+                      class="fee-preset-pill"
+                      [class.fee-preset-pill--active]="capacityTokens() === cap"
+                      (click)="selectCapacityPreset(cap)"
+                    >
+                      {{ cap }} Tokens
+                    </button>
+                  }
+                </div>
+
+                <div class="custom-fee-input-wrap">
+                  <span class="currency-tag">#</span>
+                  <input
+                    id="custom-capacity-input"
+                    type="number"
+                    min="1"
+                    class="custom-fee-input"
+                    [ngModel]="capacityTokens()"
+                    (ngModelChange)="updateCustomCapacity($event)"
+                    placeholder="Type custom token capacity..."
+                  />
+                  <span class="custom-fee-hint">💡 Tap preset or type custom capacity</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 5: Reception Staff -->
+        @if (wizardStep() === 5) {
+          <section class="wizard-card">
+            <div class="card-head">
+              <span class="card-step-num">Step 5 of 5</span>
+              <h2 class="card-title">Front Desk Staff Accounts</h2>
+              <p class="card-desc">
+                Set up receptionists with passwordless Dual OTP authentication
+              </p>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-block">
+                <label class="input-lbl" for="staff-name-input">Receptionist Full Name</label>
+                <input
+                  id="staff-name-input"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="staffName()"
+                  (ngModelChange)="staffName.set($event)"
+                  (blur)="staffNameTouched.set(true)"
+                  placeholder="Pooja Sharma"
+                />
+                @if (staffNameError()) {
+                  <span class="otp-error-msg">{{ staffNameError() }}</span>
+                }
+              </div>
+
+              <!-- Dual OTP for Staff -->
+              <div class="dual-otp-row">
+                <div class="otp-box">
+                  <label class="input-lbl" for="staff-phone-input"
+                    >Staff Mobile (SMS Login OTP)</label
+                  >
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="isStaffPhoneVerified()"
+                  >
+                    <span class="prefix">+91</span>
+                    <input
+                      id="staff-phone-input"
+                      type="tel"
+                      maxlength="10"
+                      class="text-input-clean"
+                      [ngModel]="staffPhone()"
+                      (ngModelChange)="onPhoneInput('staff', $event)"
+                      (blur)="staffPhoneTouched.set(true); checkPhoneAvailability('staff')"
+                      [disabled]="isStaffPhoneVerified()"
+                    />
+                    @if (!isStaffPhoneVerified() && isStaffPhoneValid() && !staffPhoneExists()) {
+                      <button type="button" class="otp-btn" (click)="requestOtp('staff', 'mobile')">
+                        {{ isStaffPhoneOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (isStaffPhoneVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (staffPhoneValidationError()) {
+                    <span class="otp-error-msg">{{ staffPhoneValidationError() }}</span>
+                  }
+                  @if (isStaffPhoneOtpSent() && !isStaffPhoneVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="staffPhoneOtpInput()"
+                        (ngModelChange)="staffPhoneOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('staff', 'mobile')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (staffPhoneOtpError()) {
+                      <span class="otp-error-msg">{{ staffPhoneOtpError() }}</span>
+                    }
+                  }
+                </div>
+
+                <div class="otp-box">
+                  <label class="input-lbl" for="staff-email-input"
+                    >Staff Email (Shift Report OTP)</label
+                  >
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="isStaffEmailVerified()"
+                  >
+                    <input
+                      id="staff-email-input"
+                      type="email"
+                      class="text-input-clean"
+                      [ngModel]="staffEmail()"
+                      (ngModelChange)="onEmailInput('staff', $event)"
+                      (blur)="staffEmailTouched.set(true); checkEmailAvailability('staff')"
+                      [disabled]="isStaffEmailVerified()"
+                    />
+                    @if (!isStaffEmailVerified() && isStaffEmailValid() && !staffEmailExists()) {
+                      <button type="button" class="otp-btn" (click)="requestOtp('staff', 'email')">
+                        {{ isStaffEmailOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (isStaffEmailVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (staffEmailValidationError()) {
+                    <span class="otp-error-msg">{{ staffEmailValidationError() }}</span>
+                  }
+                  @if (isStaffEmailOtpSent() && !isStaffEmailVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="staffEmailOtpInput()"
+                        (ngModelChange)="staffEmailOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('staff', 'email')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (staffEmailOtpError()) {
+                      <span class="otp-error-msg">{{ staffEmailOtpError() }}</span>
+                    }
+                  }
+                </div>
+              </div>
+
+              <div class="input-block">
+                <label class="input-lbl" for="staff-counter-input"
+                  >Assigned Reception Counter</label
+                >
+                <input
+                  id="staff-counter-input"
+                  type="text"
+                  class="text-input"
+                  [ngModel]="staffCounter()"
+                  (ngModelChange)="staffCounter.set($event)"
+                />
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- STEP 6: Setup Complete Celebration -->
+        @if (wizardStep() === 6) {
+          <section class="wizard-card wizard-card--success">
+            <div class="success-hero">
+              <span class="success-icon">🎉</span>
+              <h2 class="success-title">Healthcare Facility is Ready!</h2>
+              <p class="success-desc">
+                {{ orgName() }} ({{ clinicName() }}) is now live on MedToken.
+              </p>
+
+              <div class="standee-preview-card">
+                <span class="standee-header">🏥 {{ clinicName() }}</span>
+                <div class="standee-qr-sim">
+                  <span class="qr-label">STAND-EE QR CODE</span>
+                  <span class="qr-link">medtoken.in/qr/{{ clinicSlug() }}</span>
+                </div>
+                <span class="standee-tagline">Scan with any smartphone camera to take a token</span>
+              </div>
+
+              <button type="button" class="launch-portal-btn" (click)="launchFacilityPortal()">
+                🚀 Open Reception Desk Console ➔
+              </button>
+            </div>
+          </section>
+        }
+
+        <!-- Wizard Bottom Navigation -->
+        @if (wizardStep() <= 5) {
+          <footer class="wizard-nav">
+            <button
+              type="button"
+              class="nav-btn nav-btn--back"
+              [disabled]="wizardStep() === 1"
+              (click)="prevStep()"
+            >
+              ← Back
+            </button>
+            <button
+              type="button"
+              class="nav-btn nav-btn--next"
+              [disabled]="!canProceedCurrentStep()"
+              (click)="nextStep()"
+            >
+              {{ wizardStep() === 5 ? '🎉 Activate Facility ➔' : 'Next Step ➔' }}
+            </button>
+          </footer>
+        }
+      </main>
+    }
+
+    <!-- ========================================================== -->
+    <!-- MODE B: DAY 2+ DIRECT MANAGEMENT CONSOLE (MOBILE-FIRST)    -->
+    <!-- ========================================================== -->
+    @if (currentMode() === 'DIRECT_MANAGEMENT') {
+      <main class="direct-console">
+        <!-- 1-Tap Thumb Switcher Tabs -->
+        <div class="console-toolbar-bar">
+          <div class="thumb-switcher">
+            <button
+              type="button"
+              class="thumb-tab"
+              [class.thumb-tab--active]="directTab() === 'DOCTORS'"
+              (click)="setDirectTab('DOCTORS')"
+            >
+              🩺 Doctors ({{ directDoctors().length }})
+            </button>
+            <button
+              type="button"
+              class="thumb-tab"
+              [class.thumb-tab--active]="directTab() === 'STAFF'"
+              (click)="setDirectTab('STAFF')"
+            >
+              👥 Front Desk Staff ({{ directStaff().length }})
+            </button>
+            <button
+              type="button"
+              class="thumb-tab"
+              [class.thumb-tab--active]="directTab() === 'BRANCHES'"
+              (click)="setDirectTab('BRANCHES')"
+            >
+              🏢 Branches ({{ directBranches().length }})
+            </button>
+          </div>
+
+          @if (directTab() === 'DOCTORS') {
+            <button type="button" class="add-direct-cta" (click)="openAddDoctorDrawer()">
+              + Add New Doctor Directly
+            </button>
+          } @else if (directTab() === 'STAFF') {
+            <button type="button" class="add-direct-cta" (click)="openAddStaffDrawer()">
+              + Add New Front Desk Staff Directly
+            </button>
+          } @else if (directTab() === 'BRANCHES') {
+            <button type="button" class="add-direct-cta" (click)="openAddBranchDrawer()">
+              + Add New Branch / Clinic Directly
+            </button>
+          }
+        </div>
+
+        <!-- DOCTORS TAB -->
+        @if (directTab() === 'DOCTORS') {
+          <div class="direct-cards-list">
+            @for (doc of directDoctors(); track doc.id) {
+              <article class="doctor-roster-card">
+                <div class="card-row-top">
+                  <div class="doc-badge-group">
+                    <span class="doc-icon">👨‍⚕️</span>
+                    <div class="doc-meta">
+                      <h3 class="doc-name">{{ doc.name }}</h3>
+                      <span class="doc-dept">{{ doc.department }} • {{ doc.qualification }}</span>
+                    </div>
+                  </div>
+                  <span class="room-chip">{{ doc.roomNumber }}</span>
+                </div>
+
+                <div class="doc-fee-row">
+                  <span class="fee-badge"
+                    >Fee: <strong>₹{{ doc.consultationFee }}</strong></span
+                  >
+                  <span class="shift-badge">
+                    {{ doc.morningShift ? '🌅 Morning' : '' }}
+                    {{ doc.eveningShift ? '🌙 Evening' : '' }}
+                  </span>
+                </div>
+
+                <div class="dual-verify-row">
+                  <span class="verify-pill">📱 {{ doc.phone }} (Verified ✓)</span>
+                  <span class="verify-pill">✉️ {{ doc.email }} (Verified ✓)</span>
+                </div>
+              </article>
+            } @empty {
+              <div class="direct-empty-state">
+                <div class="empty-icon-circle" aria-hidden="true">📄</div>
+                <h3 class="empty-state-title">No Doctors Added Yet</h3>
+                <p class="empty-state-desc">
+                  Get started by adding your first doctor to this facility. You can set up their
+                  schedule and clinic assignments immediately.
+                </p>
+                <button type="button" class="empty-state-btn" (click)="openAddDoctorDrawer()">
+                  + Add First Doctor
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- STAFF TAB -->
+        @if (directTab() === 'STAFF') {
+          <div class="direct-cards-list">
+            @for (staff of directStaff(); track staff.id) {
+              <article class="doctor-roster-card">
+                <div class="card-row-top">
+                  <div class="doc-badge-group">
+                    <span class="doc-icon">👩‍💼</span>
+                    <div class="doc-meta">
+                      <h3 class="doc-name">{{ staff.name }}</h3>
+                      <span class="doc-dept">{{ staff.counter }}</span>
+                    </div>
+                  </div>
+                  <span class="room-chip">STAFF</span>
+                </div>
+
+                <div class="dual-verify-row">
+                  <span class="verify-pill">📱 {{ staff.phone }} (Verified ✓)</span>
+                  <span class="verify-pill">✉️ {{ staff.email }} (Verified ✓)</span>
+                </div>
+              </article>
+            } @empty {
+              <div class="direct-empty-state">
+                No front desk staff added yet. Click "Add New Front Desk Staff Directly" to add one.
+              </div>
+            }
+          </div>
+        }
+
+        <!-- BRANCHES TAB -->
+        @if (directTab() === 'BRANCHES') {
+          <div class="direct-cards-list">
+            @for (branch of directBranches(); track branch.id) {
+              <article class="doctor-roster-card">
+                <div class="card-row-top">
+                  <div class="doc-badge-group">
+                    <span class="doc-icon">🏥</span>
+                    <div class="doc-meta">
+                      <h3 class="doc-name">{{ branch.name }}</h3>
+                      <span class="doc-dept">{{ branch.city }} • {{ branch.address }}</span>
+                    </div>
+                  </div>
+                  <span class="room-chip">qr/{{ branch.slug }}</span>
+                </div>
+              </article>
+            } @empty {
+              <div class="direct-empty-state">
+                No branches added yet. Click "Add New Branch / Clinic Directly" to add one.
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Centered Add Doctor Modal -->
+        @if (isAddDoctorDrawerOpen()) {
+          <div class="bottom-sheet-overlay">
+            <div class="bottom-sheet-panel">
+              <div class="sheet-header">
+                <h3 class="sheet-title">Add Doctor Directly</h3>
+                <button type="button" class="sheet-close-btn" (click)="closeAddDoctorDrawer()">
+                  ✕
+                </button>
+              </div>
+
+              <div class="sheet-body">
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-doctor-name">Doctor Full Name</label>
+                  <input
+                    id="drawer-doctor-name"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="newDocName()"
+                    (ngModelChange)="newDocName.set($event)"
+                    (blur)="newDocNameTouched.set(true)"
+                    placeholder="Dr. Rajesh Kumar, MS"
+                  />
+                  @if (newDocNameError()) {
+                    <span class="otp-error-msg">{{ newDocNameError() }}</span>
+                  }
+                </div>
+
+                <div class="multi-row">
+                  <div class="input-block flex-1">
+                    <label class="input-lbl" for="drawer-doctor-room">Room / Cabin</label>
+                    <input
+                      id="drawer-doctor-room"
+                      type="text"
+                      class="text-input"
+                      [ngModel]="newDocRoom()"
+                      (ngModelChange)="newDocRoom.set($event)"
+                      (blur)="newDocRoomTouched.set(true)"
+                      placeholder="Room 4B"
+                    />
+                    @if (newDocRoomError()) {
+                      <span class="otp-error-msg">{{ newDocRoomError() }}</span>
+                    }
+                  </div>
+                  <div class="input-block flex-2">
+                    <label class="input-lbl" for="drawer-doctor-dept">Department</label>
+                    <input
+                      id="drawer-doctor-dept"
+                      type="text"
+                      class="text-input"
+                      [ngModel]="newDocDept()"
+                      (ngModelChange)="newDocDept.set($event)"
+                      (blur)="newDocDeptTouched.set(true)"
+                      placeholder="General Medicine"
+                    />
+                    @if (newDocDeptError()) {
+                      <span class="otp-error-msg">{{ newDocDeptError() }}</span>
+                    }
+                  </div>
+                </div>
+
+                <!-- Dual Fee Selection in Drawer -->
+                <div class="dual-fee-section">
+                  <label class="input-lbl" for="drawer-fee-input"
+                    >Consultation Fee (Presets + Custom Box)</label
+                  >
+                  <div class="fee-presets-row">
+                    @for (preset of feePresets; track preset) {
+                      <button
+                        type="button"
+                        class="fee-preset-pill"
+                        [class.fee-preset-pill--active]="newDocFee() === preset"
+                        (click)="selectDrawerFeePreset(preset)"
+                      >
+                        ₹{{ preset }}
+                      </button>
+                    }
+                  </div>
+                  <div class="custom-fee-input-wrap">
+                    <span class="currency-tag">₹</span>
+                    <input
+                      id="drawer-fee-input"
+                      type="number"
+                      class="custom-fee-input"
+                      [ngModel]="newDocFee()"
+                      (ngModelChange)="newDocFee.set($event)"
+                    />
+                  </div>
+                </div>
+
+                <!-- Dual OTP in Drawer -->
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-doctor-phone">Doctor Mobile Number</label>
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="newDocMobileVerified()"
+                  >
+                    <span class="prefix">+91</span>
+                    <input
+                      id="drawer-doctor-phone"
+                      type="tel"
+                      maxlength="10"
+                      class="text-input-clean"
+                      [ngModel]="newDocPhone()"
+                      (ngModelChange)="onPhoneInput('drawer', $event)"
+                      (blur)="newDocPhoneTouched.set(true); checkPhoneAvailability('drawer')"
+                      placeholder="9876500088"
+                      [disabled]="newDocMobileVerified()"
+                    />
+                    @if (
+                      !newDocMobileVerified() && isNewDocPhoneValid() && !isNewDocPhoneDuplicate()
+                    ) {
+                      <button
+                        type="button"
+                        class="otp-btn"
+                        (click)="requestOtp('drawer', 'mobile')"
+                      >
+                        {{ isNewDocMobileOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (newDocMobileVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (newDocPhoneError()) {
+                    <span class="otp-error-msg">{{ newDocPhoneError() }}</span>
+                  }
+                  @if (isNewDocMobileOtpSent() && !newDocMobileVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="newDocMobileOtpInput()"
+                        (ngModelChange)="newDocMobileOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('drawer', 'mobile')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (newDocMobileOtpError()) {
+                      <span class="otp-error-msg">{{ newDocMobileOtpError() }}</span>
+                    }
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-doctor-email"
+                    >Doctor Professional Email</label
+                  >
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="newDocEmailVerified()"
+                  >
+                    <input
+                      id="drawer-doctor-email"
+                      type="email"
+                      class="text-input-clean"
+                      [ngModel]="newDocEmail()"
+                      (ngModelChange)="onEmailInput('drawer', $event)"
+                      (blur)="newDocEmailTouched.set(true); checkEmailAvailability('drawer')"
+                      placeholder="dr.rajesh@citycare.com"
+                      [disabled]="newDocEmailVerified()"
+                    />
+                    @if (
+                      !newDocEmailVerified() && isNewDocEmailValid() && !isNewDocEmailDuplicate()
+                    ) {
+                      <button type="button" class="otp-btn" (click)="requestOtp('drawer', 'email')">
+                        {{ isNewDocEmailOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (newDocEmailVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (newDocEmailError()) {
+                    <span class="otp-error-msg">{{ newDocEmailError() }}</span>
+                  }
+                  @if (isNewDocEmailOtpSent() && !newDocEmailVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="newDocEmailOtpInput()"
+                        (ngModelChange)="newDocEmailOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('drawer', 'email')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (newDocEmailOtpError()) {
+                      <span class="otp-error-msg">{{ newDocEmailOtpError() }}</span>
+                    }
+                  }
+                </div>
+              </div>
+
+              <footer class="sheet-footer">
+                <button
+                  type="button"
+                  class="sheet-save-btn"
+                  [disabled]="!isNewDocFormValid()"
+                  (click)="saveDoctorDirectly()"
+                >
+                  💾 Save & Activate Doctor Immediately ➔
+                </button>
+              </footer>
+            </div>
+          </div>
+        }
+
+        <!-- Centered Add Staff Modal -->
+        @if (isAddStaffDrawerOpen()) {
+          <div class="bottom-sheet-overlay">
+            <div class="bottom-sheet-panel">
+              <div class="sheet-header">
+                <h3 class="sheet-title">Add Front Desk Staff Directly</h3>
+                <button type="button" class="sheet-close-btn" (click)="closeAddStaffDrawer()">
+                  ✕
+                </button>
+              </div>
+
+              <div class="sheet-body">
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-staff-name">Staff Full Name</label>
+                  <input
+                    id="drawer-staff-name"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="newStaffName()"
+                    (ngModelChange)="newStaffName.set($event)"
+                    (blur)="newStaffNameTouched.set(true)"
+                    placeholder="Pooja Sharma"
+                  />
+                  @if (newStaffNameError()) {
+                    <span class="otp-error-msg">{{ newStaffNameError() }}</span>
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-staff-counter"
+                    >Assigned Counter / Desk</label
+                  >
+                  <input
+                    id="drawer-staff-counter"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="newStaffCounter()"
+                    (ngModelChange)="newStaffCounter.set($event)"
+                    (blur)="newStaffCounterTouched.set(true)"
+                    placeholder="Counter 1 (Main Entrance)"
+                  />
+                  @if (newStaffCounterError()) {
+                    <span class="otp-error-msg">{{ newStaffCounterError() }}</span>
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-staff-phone">Staff Mobile Number</label>
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="newStaffMobileVerified()"
+                  >
+                    <span class="prefix">+91</span>
+                    <input
+                      id="drawer-staff-phone"
+                      type="tel"
+                      maxlength="10"
+                      class="text-input-clean"
+                      [ngModel]="newStaffPhone()"
+                      (ngModelChange)="onPhoneInput('staffDrawer', $event)"
+                      (blur)="newStaffPhoneTouched.set(true); checkPhoneAvailability('staffDrawer')"
+                      placeholder="9876543210"
+                      [disabled]="newStaffMobileVerified()"
+                    />
+                    @if (
+                      !newStaffMobileVerified() &&
+                      isNewStaffPhoneValid() &&
+                      !isNewStaffPhoneDuplicate()
+                    ) {
+                      <button
+                        type="button"
+                        class="otp-btn"
+                        (click)="requestOtp('staffDrawer', 'mobile')"
+                      >
+                        {{ isNewStaffMobileOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (newStaffMobileVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (newStaffPhoneError()) {
+                    <span class="otp-error-msg">{{ newStaffPhoneError() }}</span>
+                  }
+                  @if (isNewStaffMobileOtpSent() && !newStaffMobileVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="newStaffMobileOtpInput()"
+                        (ngModelChange)="newStaffMobileOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('staffDrawer', 'mobile')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (newStaffMobileOtpError()) {
+                      <span class="otp-error-msg">{{ newStaffMobileOtpError() }}</span>
+                    }
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-staff-email">Staff Email</label>
+                  <div
+                    class="otp-input-wrap"
+                    [class.otp-input-wrap--verified]="newStaffEmailVerified()"
+                  >
+                    <input
+                      id="drawer-staff-email"
+                      type="email"
+                      class="text-input-clean"
+                      [ngModel]="newStaffEmail()"
+                      (ngModelChange)="onEmailInput('staffDrawer', $event)"
+                      (blur)="newStaffEmailTouched.set(true); checkEmailAvailability('staffDrawer')"
+                      placeholder="pooja@citycare.com"
+                      [disabled]="newStaffEmailVerified()"
+                    />
+                    @if (
+                      !newStaffEmailVerified() &&
+                      isNewStaffEmailValid() &&
+                      !isNewStaffEmailDuplicate()
+                    ) {
+                      <button
+                        type="button"
+                        class="otp-btn"
+                        (click)="requestOtp('staffDrawer', 'email')"
+                      >
+                        {{ isNewStaffEmailOtpSent() ? 'Resend' : 'Send OTP' }}
+                      </button>
+                    } @else if (newStaffEmailVerified()) {
+                      <span class="otp-verified-badge">✓ Verified</span>
+                    }
+                  </div>
+                  @if (newStaffEmailError()) {
+                    <span class="otp-error-msg">{{ newStaffEmailError() }}</span>
+                  }
+                  @if (isNewStaffEmailOtpSent() && !newStaffEmailVerified()) {
+                    <div class="otp-verification-row">
+                      <input
+                        type="text"
+                        class="otp-field-input"
+                        maxlength="6"
+                        [ngModel]="newStaffEmailOtpInput()"
+                        (ngModelChange)="newStaffEmailOtpInput.set($event)"
+                        placeholder="Enter 6-digit OTP (123456)"
+                      />
+                      <button
+                        type="button"
+                        class="otp-confirm-btn"
+                        (click)="verifyOtp('staffDrawer', 'email')"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    @if (newStaffEmailOtpError()) {
+                      <span class="otp-error-msg">{{ newStaffEmailOtpError() }}</span>
+                    }
+                  }
+                </div>
+              </div>
+
+              <footer class="sheet-footer">
+                <button
+                  type="button"
+                  class="sheet-save-btn"
+                  [disabled]="!isNewStaffFormValid()"
+                  (click)="saveStaffDirectly()"
+                >
+                  💾 Save & Activate Staff Immediately ➔
+                </button>
+              </footer>
+            </div>
+          </div>
+        }
+
+        <!-- Centered Add Branch Modal -->
+        @if (isAddBranchDrawerOpen()) {
+          <div class="bottom-sheet-overlay">
+            <div class="bottom-sheet-panel">
+              <div class="sheet-header">
+                <h3 class="sheet-title">Add Branch / Clinic Directly</h3>
+                <button type="button" class="sheet-close-btn" (click)="closeAddBranchDrawer()">
+                  ✕
+                </button>
+              </div>
+
+              <div class="sheet-body">
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-branch-name">Branch / Clinic Name</label>
+                  <input
+                    id="drawer-branch-name"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="newBranchName()"
+                    (ngModelChange)="newBranchName.set($event)"
+                    (blur)="newBranchNameTouched.set(true)"
+                    placeholder="Indiranagar Main OPD Branch"
+                  />
+                  @if (newBranchNameError()) {
+                    <span class="otp-error-msg">{{ newBranchNameError() }}</span>
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-branch-city">City</label>
+                  <input
+                    id="drawer-branch-city"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="newBranchCity()"
+                    (ngModelChange)="newBranchCity.set($event)"
+                    (blur)="newBranchCityTouched.set(true)"
+                    placeholder="Bengaluru"
+                  />
+                  @if (newBranchCityError()) {
+                    <span class="otp-error-msg">{{ newBranchCityError() }}</span>
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-branch-address">Physical Address</label>
+                  <input
+                    id="drawer-branch-address"
+                    type="text"
+                    class="text-input"
+                    [ngModel]="newBranchAddress()"
+                    (ngModelChange)="newBranchAddress.set($event)"
+                    (blur)="newBranchAddressTouched.set(true)"
+                    placeholder="100ft Road, Indiranagar, Bengaluru"
+                  />
+                  @if (newBranchAddressError()) {
+                    <span class="otp-error-msg">{{ newBranchAddressError() }}</span>
+                  }
+                </div>
+
+                <div class="input-block">
+                  <label class="input-lbl" for="drawer-branch-slug">Entrance Standee QR Slug</label>
+                  <div class="slug-preview">
+                    <span>medtoken.in/qr/</span>
+                    <input
+                      id="drawer-branch-slug"
+                      type="text"
+                      class="slug-field"
+                      [ngModel]="newBranchSlug()"
+                      (ngModelChange)="newBranchSlug.set($event)"
+                      (blur)="newBranchSlugTouched.set(true)"
+                      placeholder="city-care-indiranagar"
+                    />
+                  </div>
+                  @if (newBranchSlugError()) {
+                    <span class="otp-error-msg">{{ newBranchSlugError() }}</span>
+                  }
+                </div>
+              </div>
+
+              <footer class="sheet-footer">
+                <button
+                  type="button"
+                  class="sheet-save-btn"
+                  [disabled]="!isNewBranchFormValid()"
+                  (click)="saveBranchDirectly()"
+                >
+                  💾 Save & Activate Branch Immediately ➔
+                </button>
+              </footer>
+            </div>
+          </div>
+        }
+      </main>
+    }
+  </div>
+</div>

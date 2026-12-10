@@ -1,0 +1,45 @@
+<ion-content [fullscreen]="true" class="ledger-content">
+  <div class="ledger-wrap">
+    <h1 class="ledger-title">Counter Cash Ledger</h1>
+
+    <div class="filter-bar">
+      <button
+        type="button"
+        class="pill-btn"
+        [class.pill-btn--active]="datePreset() === 'TODAY'"
+        (click)="datePreset.set('TODAY')"
+      >
+        Today
+      </button>
+      <button
+        type="button"
+        class="pill-btn"
+        [class.pill-btn--active]="datePreset() === 'YESTERDAY'"
+        (click)="datePreset.set('YESTERDAY')"
+      >
+        Yesterday
+      </button>
+      <input
+        type="date"
+        class="date-input"
+        [ngModel]="customDate()"
+        (ngModelChange)="customDate.set($event); datePreset.set('CUSTOM')"
+      />
+    </div>
+
+    <div class="summary-grid">
+      <div class="sum-card">
+        <span>Tokens</span>
+        <strong>{{ tokenCount() }}</strong>
+      </div>
+      <div class="sum-card">
+        <span>Cash</span>
+        <strong>₹{{ cashTotal() }}</strong>
+      </div>
+      <div class="sum-card">
+        <span>UPI</span>
+        <strong>₹{{ upiTotal() }}</strong>
+      </div>
+    </div>
+  </div>
+</ion-content>

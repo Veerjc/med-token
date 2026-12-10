@@ -1,0 +1,207 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.queue-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: var(--med-surface-elevated);
+  border: 1px solid var(--med-border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  user-select: none;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  // Header Station Captions
+  &__top-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--med-text-muted);
+  }
+
+  // The Horizontal Track
+  &__track-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+  }
+
+  // Connecting Rail Bar
+  &__line {
+    position: absolute;
+    top: 28px;
+    left: 28px;
+    right: 28px;
+    height: 3px;
+    background-color: var(--med-border);
+    z-index: 0;
+  }
+
+  // Station Nodes (Doctor / You)
+  &__station {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__bubble {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--med-surface);
+    border: 2px solid var(--med-border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+
+    // Doctor Bubble (Emerald Halo)
+    &--doctor {
+      border-color: var(--med-emerald);
+      background-color: var(--med-emerald-soft);
+      color: var(--med-emerald);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+    }
+
+    // Patient Bubble (You)
+    &--you {
+      border-color: var(--med-primary);
+      background-color: var(--med-primary-soft);
+      color: var(--med-primary);
+      box-shadow: 0 0 14px rgba(13, 148, 136, 0.25);
+    }
+
+    // Amber Alert Mode
+    &--amber {
+      border-color: var(--med-amber);
+      background-color: var(--med-amber-soft);
+      color: var(--med-amber);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    }
+
+    // Active Serving Turn
+    &--serving {
+      border-color: var(--med-emerald);
+      background-color: var(--med-emerald-soft);
+      color: var(--med-emerald);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+  }
+
+  &__bubble-icon {
+    font-size: 18px;
+    line-height: 18px;
+  }
+
+  &__bubble-token {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 14px;
+    margin-top: 2px;
+  }
+
+  &__caption {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--med-text-secondary);
+  }
+
+  // Center Silhouettes Area
+  &__center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    padding: 0 10px;
+  }
+
+  &__avatar-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 9999px;
+    padding: 4px 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: all 0.25s ease;
+
+    &--amber {
+      border-color: var(--med-amber);
+      background-color: var(--med-amber-soft);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+  }
+
+  &__avatar {
+    font-size: 13px;
+    line-height: 14px;
+  }
+
+  &__excess {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--med-text-secondary);
+    margin-left: 2px;
+  }
+
+  &__ahead-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--med-text-secondary);
+  }
+
+  &__serving-pill {
+    padding: 4px 12px;
+    background-color: var(--med-emerald-soft);
+    border: 1px solid var(--med-emerald);
+    border-radius: 9999px;
+    color: var(--med-emerald);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__next-pill {
+    padding: 4px 12px;
+    background-color: var(--med-amber-soft);
+    border: 1px solid var(--med-amber);
+    border-radius: 9999px;
+    color: var(--med-amber);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  // Amber Alert Card Border & Shadow
+  &--amber {
+    border-color: var(--med-amber);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+  }
+
+  &--serving {
+    border-color: var(--med-emerald);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+  }
+}

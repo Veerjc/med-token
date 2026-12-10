@@ -1,0 +1,32 @@
+<ion-content [fullscreen]="true" class="onb-content">
+  <div class="onb-wrap">
+    <h1 class="onb-title">Clinic Onboarding</h1>
+    <div class="step-card">
+      <strong>Step {{ step() }} of 3</strong>
+      <p class="sub">
+        @switch (step()) { @case (1) { Admin Identity & Dual OTP Verification } @case (2) {
+        Organization & Clinic Details } @default { Doctors, Staff & Standee QR Activation } }
+      </p>
+    </div>
+
+    <div class="btn-row">
+      @if (step() > 1) {
+      <button
+        type="button"
+        class="med-btn med-btn--outline med-btn--sm"
+        (click)="step.set(step() - 1)"
+      >
+        ← Back
+      </button>
+      } @if (step() < 3) {
+      <button
+        type="button"
+        class="med-btn med-btn--primary med-btn--sm"
+        (click)="step.set(step() + 1)"
+      >
+        Next →
+      </button>
+      }
+    </div>
+  </div>
+</ion-content>

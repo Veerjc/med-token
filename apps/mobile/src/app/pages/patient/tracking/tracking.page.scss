@@ -1,0 +1,34 @@
+.tracking-content {
+  --background: var(--med-bg, #f8fafc);
+}
+
+.tracking-wrap {
+  padding: 16px 16px 96px;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.alert-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--med-amber-soft, #fef3c7);
+  color: var(--med-amber, #92400e);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.state-box {
+  padding: 28px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px dashed var(--med-border, #cbd5e1);
+  background: var(--med-surface, #ffffff);
+  color: var(--med-text-muted, #64748b);
+
+  &--error {
+    color: var(--med-rose, #b91c1c);
+  }
+}

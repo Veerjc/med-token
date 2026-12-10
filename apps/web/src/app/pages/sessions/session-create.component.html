@@ -1,0 +1,186 @@
+<div class="session-page">
+  <div class="session-container">
+    <header class="session-header">
+      <div>
+        <h1 class="page-title">
+          <span class="title-plus" aria-hidden="true">+</span>
+          Open / Manage OPD Session
+        </h1>
+        <p class="page-sub">
+          Create a single session or auto-generate today's sessions from weekly schedules.
+        </p>
+      </div>
+      @if (canBatchGenerate() && selectedClinicId()) {
+        <button
+          type="button"
+          class="batch-btn"
+          [disabled]="isSubmitting()"
+          (click)="batchGenerateDaily()"
+        >
+          ⚡ Auto-Generate All Clinic Sessions
+        </button>
+      }
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert--error">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert--success">{{ successMessage() }}</div>
+    }
+
+    <form class="session-card" (ngSubmit)="submitSession()">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="clinic-select">Clinic</label>
+          <select
+            id="clinic-select"
+            [ngModel]="selectedClinicId()"
+            (ngModelChange)="onClinicChange($event)"
+            [disabled]="isClinicLocked()"
+            name="clinicId"
+            required
+          >
+            <option value="">Select Clinic</option>
+            @for (clinic of clinics(); track clinic.id) {
+              <option [value]="clinic.id">
+                {{ clinic.name }} {{ clinic.city ? '(' + clinic.city + ')' : '' }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="doctor-select">Doctor</label>
+          <select
+            id="doctor-select"
+            [ngModel]="selectedDoctorId()"
+            (ngModelChange)="onDoctorChange($event)"
+            [disabled]="isDoctorLocked()"
+            name="doctorId"
+            required
+          >
+            <option value="">Select Doctor</option>
+            @for (doc of filteredDoctors(); track doc.id) {
+              <option [value]="doc.id">{{ doc.name }} — {{ doc.specialty }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="session-date">Date</label>
+          <input
+            id="session-date"
+            type="date"
+            [ngModel]="date()"
+            (ngModelChange)="date.set($event); onDateOrShiftChange()"
+            name="date"
+            required
+          />
+        </div>
+
+        <div class="form-field form-field--shift">
+          <label for="session-type">Shift / Session Type</label>
+          <select
+            id="session-type"
+            [ngModel]="sessionType()"
+            (ngModelChange)="sessionType.set($event); onDateOrShiftChange()"
+            name="sessionType"
+            required
+          >
+            @for (opt of sessionTypes; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field form-field--full">
+          <label for="token-capacity">Token Capacity (1 – 250)</label>
+          <div class="capacity-row">
+            <input
+              id="token-capacity"
+              type="number"
+              min="1"
+              max="250"
+              [ngModel]="tokenCapacity()"
+              (ngModelChange)="tokenCapacity.set($event)"
+              name="tokenCapacity"
+            />
+            <span class="capacity-divider" aria-hidden="true">|</span>
+            <div class="preset-chips">
+              @for (preset of capacityPresets; track preset) {
+                <button
+                  type="button"
+                  class="chip"
+                  [class.chip--active]="tokenCapacity() === preset"
+                  (click)="tokenCapacity.set(preset)"
+                >
+                  {{ preset }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field form-field--full">
+          <label for="cutoff-input">Booking Cutoff Override (optional)</label>
+          <input
+            id="cutoff-input"
+            type="text"
+            class="cutoff-input"
+            placeholder="Auto-calculated 30 mins before shift close if left blank"
+            [ngModel]="bookingCutoffAt()"
+            (ngModelChange)="bookingCutoffAt.set($event)"
+            name="bookingCutoffAt"
+          />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isSubmitting() || !selectedClinicId() || !selectedDoctorId()"
+        >
+          {{ isSubmitting() ? 'Opening Session...' : '+ Open OPD Session' }}
+        </button>
+      </div>
+    </form>
+
+    <section class="active-list-card">
+      <div class="active-list-header">
+        <h2>Sessions on {{ date() }}</h2>
+        <span class="count-pill">{{ activeSessions().length }}</span>
+      </div>
+      @for (s of activeSessions(); track s.id) {
+        <div class="session-row">
+          <div>
+            <strong>{{ s.doctor?.user?.name || 'Doctor' }}</strong>
+            <span> • {{ s.sessionType }} • {{ s.status }}</span>
+          </div>
+          <span>{{ s._count?.tokens || 0 }} / {{ s.tokenCapacity }} Tokens</span>
+        </div>
+      } @empty {
+        <div class="empty-sessions-box">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <p class="empty-note">No sessions opened yet for this clinic on {{ date() }}.</p>
+        </div>
+      }
+    </section>
+  </div>
+</div>

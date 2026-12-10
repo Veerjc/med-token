@@ -1,0 +1,16 @@
+<span
+  class="badge"
+  [class]="'badge--' + variant()"
+  role="status"
+  [attr.aria-label]="ariaLabel() || label() || null"
+>
+  @if (pulse()) {
+    <span class="badge__dot-wrapper" aria-hidden="true">
+      <span class="badge__pulse-ring"></span>
+      <span class="badge__dot"></span>
+    </span>
+  }
+  <span class="badge__label">
+    <ng-content>{{ label() }}</ng-content>
+  </span>
+</span>

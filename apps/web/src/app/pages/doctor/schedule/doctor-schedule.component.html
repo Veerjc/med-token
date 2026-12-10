@@ -1,0 +1,336 @@
+<div class="schedule-page">
+  <div class="schedule-container">
+    <!-- 1. HEADER -->
+    <header class="schedule-header">
+      <div class="header-left">
+        <div class="header-titles">
+          <h1 class="header-title">📅 OPD Timetable & Leave Planner</h1>
+          <span class="header-subtitle">Dr. Sarah Jenkins (Cardiology) • City Health Clinic</span>
+        </div>
+      </div>
+
+      <button type="button" class="save-btn" (click)="saveSchedule()">💾 Save Changes</button>
+    </header>
+
+    <!-- Save Banner Feedback -->
+    @if (saveSuccessMessage()) {
+      <div class="success-banner">
+        <span>✅ {{ saveSuccessMessage() }}</span>
+      </div>
+    }
+
+    <!-- 2. RECURRING SHIFT TIMETABLE -->
+    <section class="planner-card">
+      <div class="card-header card-header--space">
+        <div class="card-header__title-row">
+          <span class="card-header__icon">🗓️</span>
+          <div class="card-header__info">
+            <h2 class="card-header__title">Weekly Recurring OPD Shifts</h2>
+            @if (!isSectionCollapsed('shifts')) {
+              <span class="card-header__desc"
+                >Select active days to configure consultation hours and capacity limits</span
+              >
+            }
+          </div>
+        </div>
+        <button
+          type="button"
+          class="section-collapse-btn"
+          (click)="toggleSection('shifts')"
+          [attr.aria-expanded]="!isSectionCollapsed('shifts')"
+        >
+          {{ isSectionCollapsed('shifts') ? 'Expand ▾' : 'Collapse ▴' }}
+        </button>
+      </div>
+
+      @if (!isSectionCollapsed('shifts')) {
+        <!-- Day Selector -->
+        <div class="day-selector-row">
+          @for (day of daysOfWeek; track day) {
+            <button
+              type="button"
+              class="day-circle"
+              [class.day-circle--active]="selectedDays().includes(day)"
+              (click)="toggleDay(day)"
+            >
+              {{ day }}
+            </button>
+          }
+        </div>
+
+        <div class="shifts-grid">
+          <!-- Morning Shift -->
+          <div class="shift-box" [class.shift-box--disabled]="!morningShift().enabled">
+            <div class="shift-box__top">
+              <div class="shift-box__title-group">
+                <span class="shift-box__icon">🌅</span>
+                <span class="shift-box__name">Morning OPD Shift</span>
+              </div>
+              <button
+                type="button"
+                class="shift-toggle-btn"
+                [class.shift-toggle-btn--active]="morningShift().enabled"
+                (click)="toggleMorningShift()"
+              >
+                {{ morningShift().enabled ? 'Active 🟢' : 'Off ⚪' }}
+              </button>
+            </div>
+
+            <div class="shift-box__hours">
+              <span
+                >⏰ {{ morningShift().startTime }} AM – {{ morningShift().endTime }} PM ({{
+                  morningShift().hours
+                }}h)</span
+              >
+            </div>
+
+            <div class="capacity-stepper">
+              <span class="capacity-stepper__lbl">Max Capacity:</span>
+              <div class="capacity-input-wrap">
+                <input
+                  type="number"
+                  class="capacity-input"
+                  min="1"
+                  max="500"
+                  [value]="morningShift().capacity"
+                  [disabled]="!morningShift().enabled"
+                  (input)="setCapacityValue('morning', +$any($event.target).value)"
+                  aria-label="Morning Max Capacity"
+                />
+                <span class="capacity-unit">Tokens</span>
+              </div>
+              <div class="capacity-presets">
+                @for (preset of capacityPresets; track preset) {
+                  <button
+                    type="button"
+                    class="preset-chip"
+                    [class.preset-chip--active]="morningShift().capacity === preset"
+                    [disabled]="!morningShift().enabled"
+                    (click)="setCapacityValue('morning', preset)"
+                  >
+                    {{ preset }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="velocity-pill">
+              ⚡ Velocity: ~<strong>{{ morningSlotMins() }} mins</strong> / consultation
+            </div>
+          </div>
+
+          <!-- Evening Shift -->
+          <div class="shift-box" [class.shift-box--disabled]="!eveningShift().enabled">
+            <div class="shift-box__top">
+              <div class="shift-box__title-group">
+                <span class="shift-box__icon">🌙</span>
+                <span class="shift-box__name">Evening OPD Shift</span>
+              </div>
+              <button
+                type="button"
+                class="shift-toggle-btn"
+                [class.shift-toggle-btn--active]="eveningShift().enabled"
+                (click)="toggleEveningShift()"
+              >
+                {{ eveningShift().enabled ? 'Active 🟢' : 'Off ⚪' }}
+              </button>
+            </div>
+
+            <div class="shift-box__hours">
+              <span
+                >⏰ {{ eveningShift().startTime }} PM – {{ eveningShift().endTime }} PM ({{
+                  eveningShift().hours
+                }}h)</span
+              >
+            </div>
+
+            <div class="capacity-stepper">
+              <span class="capacity-stepper__lbl">Max Capacity:</span>
+              <div class="capacity-input-wrap">
+                <input
+                  type="number"
+                  class="capacity-input"
+                  min="1"
+                  max="500"
+                  [value]="eveningShift().capacity"
+                  [disabled]="!eveningShift().enabled"
+                  (input)="setCapacityValue('evening', +$any($event.target).value)"
+                  aria-label="Evening Max Capacity"
+                />
+                <span class="capacity-unit">Tokens</span>
+              </div>
+              <div class="capacity-presets">
+                @for (preset of capacityPresets; track preset) {
+                  <button
+                    type="button"
+                    class="preset-chip"
+                    [class.preset-chip--active]="eveningShift().capacity === preset"
+                    [disabled]="!eveningShift().enabled"
+                    (click)="setCapacityValue('evening', preset)"
+                  >
+                    {{ preset }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="velocity-pill">
+              ⚡ Velocity: ~<strong>{{ eveningSlotMins() }} mins</strong> / consultation
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- 3. PLANNED HOLIDAYS & LEAVES -->
+    <section class="planner-card">
+      <div class="card-header card-header--space">
+        <div class="card-header__info">
+          <h2 class="card-header__title">🏖️ Planned Holidays & Clinic Closures</h2>
+          @if (!isSectionCollapsed('holidays')) {
+            <span class="card-header__desc"
+              >System automatically blocks token discovery and displays friendly return
+              notices</span
+            >
+          }
+        </div>
+        <div class="card-header__actions">
+          @if (!isSectionCollapsed('holidays')) {
+            <button type="button" class="declare-btn" (click)="openHolidayModal()">
+              ➕ Declare Leave
+            </button>
+          }
+          <button
+            type="button"
+            class="section-collapse-btn"
+            (click)="toggleSection('holidays')"
+            [attr.aria-expanded]="!isSectionCollapsed('holidays')"
+          >
+            {{ isSectionCollapsed('holidays') ? 'Expand ▾' : 'Collapse ▴' }}
+          </button>
+        </div>
+      </div>
+
+      @if (!isSectionCollapsed('holidays')) {
+        <div class="holidays-list">
+          @for (hol of holidays(); track hol.id) {
+            <div class="holiday-card">
+              <div class="holiday-card__left">
+                <span class="holiday-card__icon">🏖️</span>
+                <div class="holiday-card__info">
+                  <span class="holiday-card__title"
+                    >{{ hol.startDate }} to {{ hol.endDate }} ({{ hol.daysCount }} Days) •
+                    {{ hol.title }}</span
+                  >
+                  <span class="holiday-card__status">{{ hol.status }}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="removeHoliday(hol.id)"
+                aria-label="Remove leave"
+              >
+                🗑️ Remove
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Modal for Adding Leave -->
+        @if (showHolidayModal()) {
+          <div class="modal-backdrop">
+            <div class="modal-box">
+              <h3 class="modal-box__title">Declare Planned Absence</h3>
+              <div class="modal-form">
+                <input
+                  type="text"
+                  class="modal-input"
+                  placeholder="Conference / Vacation Reason..."
+                  [ngModel]="newHolidayTitle()"
+                  (ngModelChange)="newHolidayTitle.set($event)"
+                />
+                <div class="modal-date-row">
+                  <input
+                    type="date"
+                    class="modal-input"
+                    [ngModel]="newHolidayStart()"
+                    (ngModelChange)="newHolidayStart.set($event)"
+                  />
+                  <input
+                    type="date"
+                    class="modal-input"
+                    [ngModel]="newHolidayEnd()"
+                    (ngModelChange)="newHolidayEnd.set($event)"
+                  />
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button
+                  type="button"
+                  class="modal-btn modal-btn--cancel"
+                  (click)="closeHolidayModal()"
+                >
+                  Cancel
+                </button>
+                <button type="button" class="modal-btn modal-btn--add" (click)="addHoliday()">
+                  Confirm & Block Tokens
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    <!-- 4. EMERGENCY SINGLE-DAY OVERRIDE -->
+    <section class="planner-card planner-card--emergency">
+      <div class="emergency-header card-header--space">
+        <div class="card-header__title-row">
+          <span class="emergency-icon">🚨</span>
+          <div class="emergency-titles">
+            <h2 class="emergency-title">Emergency Shift Override & Rescheduling</h2>
+            @if (!isSectionCollapsed('emergency')) {
+              <span class="emergency-desc"
+                >Cancel an active shift instantly and dispatch 1-tap WhatsApp notifications</span
+              >
+            }
+          </div>
+        </div>
+        <button
+          type="button"
+          class="section-collapse-btn"
+          (click)="toggleSection('emergency')"
+          [attr.aria-expanded]="!isSectionCollapsed('emergency')"
+        >
+          {{ isSectionCollapsed('emergency') ? 'Expand ▾' : 'Collapse ▴' }}
+        </button>
+      </div>
+
+      @if (!isSectionCollapsed('emergency')) {
+        <div class="emergency-body">
+          <div class="emergency-details">
+            <span class="emergency-shift"
+              >Shift: <strong>{{ emergency().shiftName }}</strong></span
+            >
+            <span class="emergency-reason">Reason: {{ emergency().reason }}</span>
+            <span class="emergency-impact"
+              >Impact: <strong>{{ emergency().bookedPatientsCount }} Patients Booked</strong></span
+            >
+          </div>
+
+          @if (!emergency().isBroadcastSent) {
+            <button type="button" class="broadcast-btn" (click)="sendEmergencyBroadcast()">
+              📢 Reschedule & Send WhatsApp Broadcast ({{ emergency().bookedPatientsCount }}) ➔
+            </button>
+          } @else {
+            <div class="broadcast-done">
+              ✅ Broadcast Dispatched to {{ emergency().bookedPatientsCount }} Patients! (Rollover
+              options sent via WhatsApp)
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

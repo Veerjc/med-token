@@ -1,0 +1,111 @@
+<ion-content [fullscreen]="true" class="sched-content">
+  <div class="sched-wrap">
+    <header class="sched-head">
+      <h1>📅 OPD Timetable & Leave Planner</h1>
+    </header>
+
+    <!-- 1. Weekly Recurring OPD Shifts -->
+    <section class="planner-card">
+      <div class="card-head">
+        <h2>Weekly Recurring OPD Shifts</h2>
+        <span class="chip">Active</span>
+      </div>
+      <div class="days-row">
+        @for (d of days; track d.label) {
+        <button
+          type="button"
+          class="day-chip"
+          [class.day-chip--active]="d.active"
+          (click)="toggleDay(d.label)"
+        >
+          {{ d.label }}
+        </button>
+        }
+      </div>
+      <div class="shift-grid">
+        <div class="shift-box">
+          <strong>☀️ Morning Shift</strong>
+          <span>09:00 AM – 01:00 PM • 30 Tokens</span>
+        </div>
+        <div class="shift-box">
+          <strong>🌙 Evening Shift</strong>
+          <span>05:00 PM – 09:00 PM • 25 Tokens</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Planned Holidays & Clinic Closures -->
+    <section class="planner-card">
+      <div class="card-head">
+        <h2>Planned Holidays & Clinic Closures</h2>
+        <button
+          type="button"
+          class="med-btn med-btn--primary med-btn--sm"
+          (click)="showModal.set(true)"
+        >
+          + Declare Absence
+        </button>
+      </div>
+      @for (leave of leaves(); track leave.title) {
+      <div class="leave-row">
+        <strong>{{ leave.title }}</strong>
+        <span>{{ leave.start }} → {{ leave.end }}</span>
+      </div>
+      } @empty {
+      <p class="sub">No upcoming planned closures.</p>
+      }
+    </section>
+
+    <!-- 3. Emergency Shift Override & Rescheduling -->
+    <section class="planner-card planner-card--emergency">
+      <div class="card-head">
+        <h2>🚨 Emergency Shift Override & Rescheduling</h2>
+      </div>
+      <p class="sub">
+        Pause new bookings immediately or shift today's OPD timings in case of emergency duty.
+      </p>
+      <div class="override-row">
+        <button
+          type="button"
+          class="med-btn med-btn--danger"
+          (click)="emergencyPaused.set(!emergencyPaused())"
+        >
+          {{ emergencyPaused() ? 'Resume Normal OPD' : 'Pause Today’s OPD Immediately' }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  @if (showModal()) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Declare Planned Absence</h3>
+      <div class="modal-body">
+        <input
+          type="text"
+          class="med-input"
+          placeholder="Reason (e.g. Conference)"
+          [ngModel]="leaveTitle()"
+          (ngModelChange)="leaveTitle.set($event)"
+        />
+        <input
+          type="date"
+          class="med-input"
+          [ngModel]="leaveStart()"
+          (ngModelChange)="leaveStart.set($event)"
+        />
+        <input
+          type="date"
+          class="med-input"
+          [ngModel]="leaveEnd()"
+          (ngModelChange)="leaveEnd.set($event)"
+        />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="showModal.set(false)">Cancel</button>
+        <button type="button" class="btn-save" (click)="addLeave()">Confirm</button>
+      </div>
+    </div>
+  </div>
+  }
+</ion-content>

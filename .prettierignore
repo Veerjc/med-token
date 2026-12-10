@@ -23,3 +23,5 @@ apps/mobile/ios/**
 .DS_Store
 .vscode/**
 *.http
+
+.angular

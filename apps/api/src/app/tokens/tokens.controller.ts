@@ -105,6 +105,23 @@ export class TokensController {
     };
   }
   /**
+   * GET /api/tokens/my
+   * Authenticated patient's upcoming and past bookings.
+   */
+  @Get('tokens/my')
+  @UseGuards(JwtAuthGuard)
+  async getMyBookings(
+    @CurrentUser() user: { id: string; phone?: string | null },
+  ): Promise<ApiResponse<Awaited<ReturnType<TokensService['getMyBookings']>>>> {
+    const data = await this.tokensService.getMyBookings(user.id, user.phone);
+    return {
+      success: true,
+      data,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  /**
    * GET /api/tokens/track/:trackingId
    * Public patient live tracking slug resolution (/track/:trackingCode).
    * Calculates live queue metrics: current serving token, wait time range, and urgent alert.

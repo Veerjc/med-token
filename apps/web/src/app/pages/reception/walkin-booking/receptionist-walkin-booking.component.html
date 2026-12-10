@@ -1,0 +1,388 @@
+<div class="drawer-overlay">
+  <div class="drawer-panel">
+    <!-- 1. HEADER -->
+    <header class="drawer-header">
+      <div class="header-titles">
+        <h1 class="header-title">➕ Patient Booking</h1>
+        <span class="header-doctor">
+          {{ selectedDoctor().name }} • {{ selectedDoctor().department }} •
+          {{ selectedDoctor().roomNumber }}
+        </span>
+      </div>
+      <button type="button" class="close-btn" (click)="closeDrawer()" aria-label="Close drawer">
+        ✕
+      </button>
+    </header>
+
+    <!-- 2. BODY CONTENT OR SUCCESS SLIP -->
+    @if (!issuedResult()) {
+      <main class="drawer-body">
+        <!-- Section 1: Phone Lookup / Identification -->
+        <section class="form-section">
+          <div class="section-title">
+            <span class="section-title__icon">📱</span>
+            <h2 class="section-title__text">1. Patient Identification</h2>
+          </div>
+
+          <div class="phone-lookup-row">
+            <div class="phone-input-wrap">
+              <span class="phone-prefix">+91</span>
+              <input
+                type="tel"
+                class="phone-field"
+                placeholder="10-digit mobile number..."
+                [ngModel]="phone()"
+                (ngModelChange)="phone.set($event)"
+                (keyup.enter)="lookupPhone()"
+              />
+            </div>
+            <button type="button" class="lookup-btn" (click)="lookupPhone()">🔍 Lookup</button>
+          </div>
+
+          @if (isExistingPatient()) {
+            <div class="patient-found-badge">
+              <span
+                >🟢 Existing Patient ({{ pastVisitsCount() }} Past Visits) • Medical Records
+                Linked</span
+              >
+            </div>
+          }
+
+          <div class="patient-fields-row">
+            <div class="input-group input-group--name">
+              <label class="input-lbl" for="patient-name-input">Patient Full Name</label>
+              <input
+                id="patient-name-input"
+                type="text"
+                class="input-field"
+                placeholder="Patient Name"
+                [ngModel]="patientName()"
+                (ngModelChange)="patientName.set($event)"
+              />
+            </div>
+
+            <div class="input-group input-group--age">
+              <label class="input-lbl" for="patient-age-input">Age</label>
+              <input
+                id="patient-age-input"
+                type="number"
+                class="input-field"
+                placeholder="Age"
+                [ngModel]="age()"
+                (ngModelChange)="age.set($event)"
+              />
+            </div>
+
+            <div class="input-group input-group--gender">
+              <label class="input-lbl" for="patient-gender-select">Gender</label>
+              <select
+                id="patient-gender-select"
+                class="input-field"
+                [ngModel]="gender()"
+                (ngModelChange)="gender.set($event)"
+              >
+                <option value="M">Male (M)</option>
+                <option value="F">Female (F)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Doctor Selection -->
+        <section class="form-section">
+          <div class="section-title">
+            <span class="section-title__icon">👨‍⚕️</span>
+            <h2 class="section-title__text">2. Doctor Selection</h2>
+          </div>
+
+          <div class="doctor-select-row">
+            <select
+              id="walkin-doctor-select"
+              class="input-field"
+              [ngModel]="selectedDoctorId()"
+              (ngModelChange)="selectDoctor($event)"
+            >
+              @for (doc of doctors(); track doc.id) {
+                <option [value]="doc.id">
+                  {{ doc.name }} — {{ doc.department }} (OPD ₹{{ doc.baseFee }})
+                </option>
+              }
+            </select>
+            <div class="doctor-fee-pill">
+              OPD Fee: <strong>₹{{ selectedDoctor().baseFee }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Consultation & Appointment Type -->
+        <section class="form-section">
+          <div class="section-title">
+            <span class="section-title__icon">🩺</span>
+            <h2 class="section-title__text">3. Consultation Type</h2>
+          </div>
+
+          <div class="type-pills-row">
+            <button
+              type="button"
+              class="type-pill"
+              [class.type-pill--active]="consultationType() === 'REGULAR'"
+              (click)="setConsultationType('REGULAR')"
+            >
+              <span class="type-pill__primary">Regular OPD</span>
+              <span class="type-pill__fee">₹{{ selectedDoctor().baseFee }}</span>
+            </button>
+
+            <button
+              type="button"
+              class="type-pill"
+              [class.type-pill--active]="consultationType() === 'FOLLOWUP'"
+              (click)="setConsultationType('FOLLOWUP')"
+            >
+              <span class="type-pill__primary">Follow-Up</span>
+              <span class="type-pill__fee">₹0 (Free)</span>
+            </button>
+
+            <button
+              type="button"
+              class="type-pill type-pill--emergency"
+              [class.type-pill--active]="consultationType() === 'EMERGENCY'"
+              (click)="setConsultationType('EMERGENCY')"
+            >
+              <span class="type-pill__primary">🚨 Emergency</span>
+              <span class="type-pill__fee">₹{{ selectedDoctor().baseFee + 200 }}</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 3: Reception Pre-Check Vitals (Optional) -->
+        <section class="form-section">
+          <div class="section-title">
+            <span class="section-title__icon">📊</span>
+            <h2 class="section-title__text">3. Reception Vitals Capture (Pre-Check)</h2>
+          </div>
+
+          <div class="vitals-inputs-grid">
+            <div class="vital-input-card">
+              <span class="vital-lbl">BP (mmHg)</span>
+              <input
+                type="text"
+                class="vital-field"
+                [ngModel]="vitals().bp"
+                (ngModelChange)="updateVital('bp', $event)"
+                placeholder="120/80"
+              />
+            </div>
+            <div class="vital-input-card">
+              <span class="vital-lbl">Pulse (bpm)</span>
+              <input
+                type="text"
+                class="vital-field"
+                [ngModel]="vitals().pulse"
+                (ngModelChange)="updateVital('pulse', $event)"
+                placeholder="72"
+              />
+            </div>
+            <div class="vital-input-card">
+              <span class="vital-lbl">Sugar (mg/dL)</span>
+              <input
+                type="text"
+                class="vital-field"
+                [ngModel]="vitals().sugar"
+                (ngModelChange)="updateVital('sugar', $event)"
+                placeholder="110"
+              />
+            </div>
+            <div class="vital-input-card">
+              <span class="vital-lbl">Weight (kg)</span>
+              <input
+                type="text"
+                class="vital-field"
+                [ngModel]="vitals().weight"
+                (ngModelChange)="updateVital('weight', $event)"
+                placeholder="70"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Counter Payment Collection -->
+        <section class="form-section">
+          <div class="section-title">
+            <span class="section-title__icon">💳</span>
+            <h2 class="section-title__text">4. Counter Payment Collection</h2>
+          </div>
+
+          <div class="payment-modes-row">
+            <button
+              type="button"
+              class="pay-mode-btn"
+              [class.pay-mode-btn--active]="paymentMode() === 'CASH'"
+              (click)="setPaymentMode('CASH')"
+            >
+              💵 Cash
+            </button>
+            <button
+              type="button"
+              class="pay-mode-btn"
+              [class.pay-mode-btn--active]="paymentMode() === 'UPI'"
+              (click)="setPaymentMode('UPI')"
+            >
+              📱 UPI QR
+            </button>
+          </div>
+
+          @if (paymentMode() === 'UPI') {
+            <div class="upi-qr-box">
+              @if (upiQrDataUrl()) {
+                <img [src]="upiQrDataUrl()" alt="UPI Payment QR Code" class="qr-img" />
+              }
+              <p class="upi-qr-caption">
+                Scan via any UPI app to pay <strong>₹{{ totalAmount() }}</strong>
+              </p>
+            </div>
+          }
+
+          <div class="fee-receipt-card">
+            <div class="fee-line">
+              <span class="fee-line__label">Doctor Consultation Fee</span>
+              <span class="fee-line__value">₹{{ consultationFee() }}</span>
+            </div>
+            <div class="fee-line fee-line--total">
+              <span class="fee-line__label">Total Due at Desk</span>
+              <span class="fee-line__value">₹{{ totalAmount() }}</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 3. STICKY ACTION BAR -->
+      <footer class="drawer-footer">
+        <div class="print-toggles-row">
+          <label class="toggle-checkbox">
+            <input
+              type="checkbox"
+              [ngModel]="autoPrintSlip()"
+              (ngModelChange)="autoPrintSlip.set($event)"
+            />
+            <span>🖨️ Auto-Print Slip (80mm)</span>
+          </label>
+          <label class="toggle-checkbox">
+            <input
+              type="checkbox"
+              [ngModel]="sendWhatsApp()"
+              (ngModelChange)="sendWhatsApp.set($event)"
+            />
+            <span>💬 Send WhatsApp Tracking</span>
+          </label>
+        </div>
+
+        <button
+          type="button"
+          class="issue-token-btn"
+          [disabled]="isIssuing() || !patientName()"
+          (click)="issueWalkInToken()"
+        >
+          @if (isIssuing()) {
+            <span>Confirming Booking...</span>
+          } @else {
+            <span>Confirm Booking (₹{{ totalAmount() }}) ➔</span>
+          }
+        </button>
+      </footer>
+    } @else {
+      <!-- 4. ISSUED SUCCESS SLIP (80mm Thermal Receipt Simulation) -->
+      <main class="success-slip-view">
+        <div class="thermal-slip">
+          <div class="slip-header">
+            <span class="slip-clinic">CITY HEALTH & MULTISPECIALTY</span>
+            <span class="slip-address">102 Deccan Gymkhana, Pune</span>
+            <span class="slip-divider">================================</span>
+          </div>
+
+          <div class="slip-hero">
+            <span class="slip-token-lbl">WALK-IN TOKEN</span>
+            <strong class="slip-token-num">#{{ issuedResult()?.tokenNumber }}</strong>
+            <span class="slip-wait"
+              >Estimated Wait: ~{{ issuedResult()?.estimatedWaitMins }} mins</span
+            >
+          </div>
+
+          <div class="slip-divider">--------------------------------</div>
+
+          <div class="slip-details">
+            <div class="slip-row">
+              <span>Patient:</span>
+              <strong>{{ issuedResult()?.patientName }}</strong>
+            </div>
+            <div class="slip-row">
+              <span>Consulting:</span>
+              <strong>{{ issuedResult()?.doctorName }}</strong>
+            </div>
+            <div class="slip-row">
+              <span>Room:</span>
+              <strong>{{ issuedResult()?.roomNumber }}</strong>
+            </div>
+            <div class="slip-row">
+              <span>Amount Paid:</span>
+              <strong
+                >₹{{ issuedResult()?.totalAmount }} ({{ issuedResult()?.paymentMode }})</strong
+              >
+            </div>
+            <div class="slip-row">
+              <span>Tracking Code:</span>
+              <strong>{{ issuedResult()?.trackingCode }}</strong>
+            </div>
+          </div>
+
+          <div class="slip-divider">================================</div>
+          <div class="slip-footer">
+            @if (trackingQrDataUrl()) {
+              <div class="slip-qr-wrap">
+                <img
+                  [src]="trackingQrDataUrl()"
+                  alt="Live Queue Tracking QR"
+                  class="qr-img qr-img--slip"
+                />
+              </div>
+            }
+            <a [routerLink]="['/track', issuedResult()?.trackingCode]" class="slip-track-link">
+              Scan QR or open Live Queue Tracker ➔
+            </a>
+            <span>Thank you for choosing City Health</span>
+          </div>
+        </div>
+
+        <div class="slip-actions">
+          <button type="button" class="slip-btn slip-btn--print" (click)="printSlipAgain()">
+            🖨️ Re-Print Thermal Slip
+          </button>
+          <button type="button" class="slip-btn slip-btn--next" (click)="issueAnother()">
+            ➕ Book Another Patient
+          </button>
+          <button type="button" class="slip-btn slip-btn--done" (click)="closeDrawer()">
+            ✓ Return to Roster Board
+          </button>
+        </div>
+      </main>
+    }
+
+    @if (showCashConfirmModal()) {
+      <div class="cash-confirm-backdrop" role="dialog" aria-modal="true">
+        <div class="cash-confirm-modal">
+          <h3 class="cash-confirm-modal__title">💵 Cash Collection</h3>
+          <p class="cash-confirm-modal__body">
+            Please collect the cash first (<strong>₹{{ totalAmount() }}</strong
+            >), then click OK.
+          </p>
+          <div class="cash-confirm-modal__actions">
+            <button type="button" class="slip-btn" (click)="cancelCashCollection()">Cancel</button>
+            <button type="button" class="slip-btn slip-btn--done" (click)="confirmCashCollection()">
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

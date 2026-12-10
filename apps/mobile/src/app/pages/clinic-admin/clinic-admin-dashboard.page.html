@@ -1,0 +1,19 @@
+<ion-content [fullscreen]="true" class="ca-content">
+  <div class="ca-wrap">
+    <h1 class="ca-title">Clinic Admin Dashboard</h1>
+    <div class="ca-grid">
+      <button type="button" class="ca-card" (click)="go('/onboarding/clinic-setup')">
+        <strong>Clinic Setup</strong>
+        <span>Configure branches & hours</span>
+      </button>
+      <button type="button" class="ca-card" (click)="go('/reception/roster')">
+        <strong>Reception Roster</strong>
+        <span>View live OPD desks</span>
+      </button>
+      <button type="button" class="ca-card" (click)="go('/sessions/new')">
+        <strong>OPD Sessions</strong>
+        <span>Open or generate daily shifts</span>
+      </button>
+    </div>
+  </div>
+</ion-content>

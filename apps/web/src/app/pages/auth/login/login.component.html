@@ -1,0 +1,146 @@
+<div class="login-page">
+  <div class="login-card">
+    <header class="login-header">
+      <span class="login-badge">⚡ MEDTOKEN PORTAL</span>
+      <h1 class="login-title">Sign In to MedToken</h1>
+      <p class="login-subtitle">Role-based access for Clinics, Doctors, Staff & Admins</p>
+    </header>
+
+    <div class="mode-tabs">
+      <button
+        type="button"
+        class="mode-tab"
+        [class.mode-tab--active]="loginMode() === 'PASSWORD'"
+        (click)="setMode('PASSWORD')"
+      >
+        🔑 Password Login
+      </button>
+      <button
+        type="button"
+        class="mode-tab"
+        [class.mode-tab--active]="loginMode() === 'OTP'"
+        (click)="setMode('OTP')"
+      >
+        📱 Mobile OTP
+      </button>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert-error">{{ errorMessage() }}</div>
+    }
+
+    @if (loginMode() === 'PASSWORD') {
+      <form class="login-form" (ngSubmit)="submitPasswordLogin()">
+        <div class="field-group">
+          <label class="field-lbl" for="login-identifier">Email or Username</label>
+          <input
+            id="login-identifier"
+            name="identifier"
+            type="text"
+            class="field-input"
+            [ngModel]="identifier()"
+            (ngModelChange)="identifier.set($event)"
+            (blur)="identifierTouched.set(true)"
+            placeholder="super or doctor@clinic.com"
+          />
+          @if (identifierError()) {
+            <span class="field-error">{{ identifierError() }}</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label class="field-lbl" for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            class="field-input"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            (blur)="passwordTouched.set(true)"
+            placeholder="Enter your password"
+          />
+          @if (passwordError()) {
+            <span class="field-error">{{ passwordError() }}</span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="!isPasswordFormValid() || isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Signing in...' : 'Sign In ➔' }}
+        </button>
+      </form>
+    }
+
+    @if (loginMode() === 'OTP') {
+      <div class="login-form">
+        <div class="field-group">
+          <label class="field-lbl" for="login-phone">Mobile Number</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">+91</span>
+            <input
+              id="login-phone"
+              type="tel"
+              maxlength="10"
+              class="phone-input"
+              [ngModel]="phone()"
+              (ngModelChange)="phone.set($event)"
+              (blur)="phoneTouched.set(true)"
+              placeholder="9876543210"
+              [disabled]="otpSent()"
+            />
+          </div>
+          @if (phoneError()) {
+            <span class="field-error">{{ phoneError() }}</span>
+          }
+        </div>
+
+        @if (!otpSent()) {
+          <button
+            type="button"
+            class="submit-btn"
+            [disabled]="!isPhoneValid() || isSubmitting()"
+            (click)="requestMobileOtp()"
+          >
+            {{ isSubmitting() ? 'Sending OTP...' : 'Send OTP ➔' }}
+          </button>
+        } @else {
+          <div class="field-group">
+            <label class="field-lbl" for="login-otp">Enter 6-digit OTP</label>
+            <input
+              id="login-otp"
+              type="text"
+              maxlength="6"
+              class="field-input otp-input"
+              [ngModel]="otpCode()"
+              (ngModelChange)="otpCode.set($event)"
+              placeholder="123456"
+            />
+          </div>
+
+          <div class="otp-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              [disabled]="isSubmitting()"
+              (click)="otpSent.set(false)"
+            >
+              Change Number
+            </button>
+            <button
+              type="button"
+              class="submit-btn"
+              [disabled]="otpCode().trim().length !== 6 || isSubmitting()"
+              (click)="verifyMobileOtp()"
+            >
+              {{ isSubmitting() ? 'Verifying...' : 'Verify & Login ➔' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

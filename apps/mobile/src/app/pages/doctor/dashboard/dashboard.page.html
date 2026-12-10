@@ -1,0 +1,183 @@
+<ion-content [fullscreen]="true" class="dash-content">
+  <div class="dash-wrap">
+    <!-- 1. Doctor Pic, Name, Small Details + Status -->
+    <header class="dash-header">
+      <div class="dash-header__left">
+        <div class="dash-header__avatar">👨‍⚕️</div>
+        <div>
+          <h1 class="dash-header__name">{{ doctorName() }}</h1>
+          <span class="dash-header__meta">
+            🩺 {{ specialty() }} • {{ clinicName() }} ({{ roomNumber() }})
+          </span>
+        </div>
+      </div>
+      <app-doctor-status-select
+        [status]="doctorStatus()"
+        (statusChange)="doctorStatus.set($event)"
+      />
+    </header>
+
+    <!-- 2. Shift Selector Pills -->
+    <div class="shift-bar">
+      <button
+        type="button"
+        class="shift-pill"
+        [class.shift-pill--active]="activeShift() === 'MORNING'"
+        (click)="activeShift.set('MORNING')"
+      >
+        🌅 Morning Shift (09:00 – 13:00)
+      </button>
+      <button
+        type="button"
+        class="shift-pill"
+        [class.shift-pill--active]="activeShift() === 'EVENING'"
+        (click)="activeShift.set('EVENING')"
+      >
+        🌙 Evening Shift (17:00 – 21:00)
+      </button>
+    </div>
+
+    <!-- 3. Live OPD Console Hero Card -->
+    <section class="hero-console">
+      <div class="hero-console__top">
+        <span class="hero-console__tag">LIVE OPD CONSOLE</span>
+        <med-status-badge variant="emerald" [pulse]="doctorStatus() === 'OPD_STARTED'">
+          {{ waitingCount() }} Waiting in Lounge
+        </med-status-badge>
+      </div>
+
+      @if (currentPatient(); as active) {
+      <div class="hero-console__patient">
+        <div class="hero-console__token">#{{ active.tokenNumber }}</div>
+        <div>
+          <h2 class="hero-console__patient-name">{{ active.patientName }}</h2>
+          <span class="hero-console__patient-sub">Status: {{ active.status }}</span>
+        </div>
+      </div>
+      } @else {
+      <div class="hero-console__patient">
+        <div>
+          <h2 class="hero-console__patient-name">No active patient in room</h2>
+          <span class="hero-console__patient-sub">Tap below to manage live OPD queue</span>
+        </div>
+      </div>
+      }
+
+      <button
+        type="button"
+        class="med-btn med-btn--primary"
+        [disabled]="!activeSessionId()"
+        (click)="launchQueue()"
+      >
+        Open Live Queue Controller ➔
+      </button>
+    </section>
+
+    <!-- 4. Shift Metrics (Total Booked, Waiting, Completed, Avg/Patient) -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-card__val">{{ bookedTokens() }}</span>
+        <span class="metric-card__lbl">Total Booked</span>
+      </div>
+      <div class="metric-card metric-card--highlight">
+        <span class="metric-card__val">{{ waitingCount() }}</span>
+        <span class="metric-card__lbl">Waiting</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-card__val">{{ completedCount() }}</span>
+        <span class="metric-card__lbl">Completed</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-card__val">{{ avgMinutesPerPatient() }}m</span>
+        <span class="metric-card__lbl">Avg / Patient</span>
+      </div>
+    </section>
+
+    <!-- 5. Dynamic Capacity Engine -->
+    <section class="capacity-card">
+      <div class="capacity-card__top">
+        <div>
+          <span class="capacity-card__tag">DYNAMIC CAPACITY ENGINE</span>
+          <h3 class="capacity-card__count">
+            {{ bookedTokens() }} / {{ capacityLimit() }} Tokens ({{ capacityPercentage() }}%)
+          </h3>
+        </div>
+        <span class="capacity-card__status" [class.capacity-card__status--locked]="isQueueLocked()">
+          {{ isQueueLocked() ? '🔒 LOCKED' : '🟢 OPEN' }}
+        </span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-bar__fill" [style.width.%]="capacityPercentage()"></div>
+      </div>
+
+      <div class="capacity-card__controls">
+        <button
+          type="button"
+          class="cap-btn cap-btn--expand"
+          (click)="pendingConfirmAction.set('EXPAND')"
+        >
+          ➕ Expand +5 Tokens
+        </button>
+        <button
+          type="button"
+          class="cap-btn cap-btn--lock"
+          [class.cap-btn--locked]="isQueueLocked()"
+          (click)="pendingConfirmAction.set('LOCK')"
+        >
+          {{ isQueueLocked() ? '🔓 Re-Open Queue' : '🔒 Lock Queue Now' }}
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. Upcoming Patients -->
+    <section class="section-box">
+      <h3 class="section-box__title">UPCOMING PATIENTS ({{ upcoming().length }})</h3>
+      @for (pt of upcoming(); track pt.id) {
+      <div class="patient-row">
+        <span class="patient-row__token">#{{ pt.tokenNumber }}</span>
+        <div class="patient-row__info">
+          <strong>{{ pt.patientName }}</strong>
+          <span>{{ pt.status }}</span>
+        </div>
+        <span class="vitals-chip">⏳ In Queue</span>
+      </div>
+      } @empty {
+      <div class="empty-card">No upcoming patients in queue.</div>
+      }
+    </section>
+
+    <div class="tools-row">
+      <button type="button" class="med-btn med-btn--outline" (click)="openSchedule()">
+        📅 Schedule & Holidays
+      </button>
+      <button type="button" class="med-btn med-btn--outline" (click)="openNewSession()">
+        ➕ Open New OPD Session
+      </button>
+    </div>
+  </div>
+
+  @if (pendingConfirmAction(); as action) {
+  <div class="confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="confirm-modal">
+      <h3 class="confirm-modal__title">
+        {{ action === 'EXPAND' ? 'Expand Queue Capacity?' : isQueueLocked() ? 'Re-Open Queue?' :
+        'Lock Queue Now?' }}
+      </h3>
+      <p class="confirm-modal__body">
+        {{ action === 'EXPAND' ? 'This will add 5 additional token slots to your current session
+        capacity.' : isQueueLocked() ? 'Patients and receptionists will be able to book new tokens
+        again.' : 'No new tokens will be issued for this session until you re-open the queue.' }}
+      </p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="cap-btn" (click)="pendingConfirmAction.set(null)">
+          Cancel
+        </button>
+        <button type="button" class="cap-btn cap-btn--expand" (click)="confirmPendingAction()">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+</ion-content>

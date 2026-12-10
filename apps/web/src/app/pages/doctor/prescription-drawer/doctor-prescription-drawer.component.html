@@ -1,0 +1,246 @@
+<div class="drawer-container">
+  <div class="drawer-panel">
+    <!-- 1. HEADER & PATIENT VITALS STRIP -->
+    <header class="drawer-header">
+      <div class="header-main">
+        <div class="patient-pill">
+          <span class="patient-pill__token">#{{ patient().tokenNumber }}</span>
+          <span class="patient-pill__name"
+            >{{ patient().name }} ({{ patient().age }}{{ patient().gender }})</span
+          >
+        </div>
+        <button type="button" class="close-btn" (click)="closeDrawer()" aria-label="Close drawer">
+          ✕
+        </button>
+      </div>
+
+      <div class="vitals-strip">
+        <div class="vital-item">
+          <span class="vital-item__lbl">BP:</span>
+          <span class="vital-item__val vital-item__val--highlight">{{ patient().bp }}</span>
+        </div>
+        <div class="vital-item">
+          <span class="vital-item__lbl">Sugar:</span>
+          <span class="vital-item__val">{{ patient().sugar }}</span>
+        </div>
+        <div class="vital-item">
+          <span class="vital-item__lbl">Weight:</span>
+          <span class="vital-item__val">{{ patient().weight }}</span>
+        </div>
+        <div class="vital-item vital-item--allergy">
+          <span class="vital-item__lbl">🛡️</span>
+          <span class="vital-item__val">{{ patient().allergies }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. SCROLLABLE CLINICAL FORM -->
+    <main class="drawer-body">
+      <!-- Section 1: Clinical Diagnosis -->
+      <section class="form-section">
+        <div class="section-title">
+          <span class="section-title__icon">🩺</span>
+          <h3 class="section-title__text">1. Clinical Diagnosis</h3>
+        </div>
+
+        <div class="chip-cloud">
+          @for (diag of commonDiagnoses; track diag) {
+            <button
+              type="button"
+              class="select-chip"
+              [class.select-chip--active]="selectedDiagnoses().includes(diag)"
+              (click)="toggleDiagnosis(diag)"
+            >
+              {{ diag }}
+            </button>
+          }
+        </div>
+
+        <div class="custom-input-row">
+          <input
+            type="text"
+            class="custom-input"
+            placeholder="Type custom diagnosis and press Add..."
+            [ngModel]="customDiagnosis()"
+            (ngModelChange)="customDiagnosis.set($event)"
+            (keyup.enter)="addCustomDiagnosis()"
+          />
+          <button type="button" class="chip-add-btn" (click)="addCustomDiagnosis()">➕ Add</button>
+        </div>
+      </section>
+
+      <!-- Section 2: Prescribed Medications -->
+      <section class="form-section">
+        <div class="section-title">
+          <span class="section-title__icon">💊</span>
+          <h3 class="section-title__text">
+            2. Prescribed Medications ({{ prescriptions().length }})
+          </h3>
+        </div>
+
+        <div class="medications-list">
+          @for (rx of prescriptions(); track rx.medicineName; let i = $index) {
+            <div class="rx-card">
+              <div class="rx-card__header">
+                <div class="rx-card__title">
+                  <span class="rx-card__icon">💊</span>
+                  <span class="rx-card__name">{{ rx.medicineName }}</span>
+                  <span class="rx-card__dose">{{ rx.dosage }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="rx-card__delete"
+                  (click)="removeMedication(i)"
+                  aria-label="Remove medication"
+                >
+                  🗑️
+                </button>
+              </div>
+
+              <div class="rx-card__details">
+                <span class="rx-detail-badge">{{ rx.frequency }}</span>
+                <span class="rx-detail-badge">{{ rx.instructions }}</span>
+              </div>
+
+              <div class="rx-card__duration-row">
+                <span class="rx-duration-lbl">Duration:</span>
+                <button
+                  type="button"
+                  class="duration-chip"
+                  [class.duration-chip--active]="rx.durationDays === 5"
+                  (click)="updateDuration(i, 5)"
+                >
+                  5 Days
+                </button>
+                <button
+                  type="button"
+                  class="duration-chip"
+                  [class.duration-chip--active]="rx.durationDays === 14"
+                  (click)="updateDuration(i, 14)"
+                >
+                  14 Days
+                </button>
+                <button
+                  type="button"
+                  class="duration-chip"
+                  [class.duration-chip--active]="rx.durationDays === 30"
+                  (click)="updateDuration(i, 30)"
+                >
+                  30 Days
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Quick Add Drug Palette -->
+        <div class="quick-drugs-box">
+          <span class="quick-drugs-title">Quick Add High-Frequency OPD Meds:</span>
+          <div class="quick-drugs-chips">
+            @for (med of quickAddMeds; track med.name) {
+              <button type="button" class="quick-drug-pill" (click)="addMedication(med)">
+                ➕ {{ med.name }} {{ med.dosage }}
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Recommended Lab Tests -->
+      <section class="form-section">
+        <div class="section-title">
+          <span class="section-title__icon">🧪</span>
+          <h3 class="section-title__text">3. Recommended Lab Tests</h3>
+        </div>
+
+        <div class="chip-cloud">
+          @for (test of commonTests; track test) {
+            <button
+              type="button"
+              class="select-chip select-chip--lab"
+              [class.select-chip--active]="selectedTests().includes(test)"
+              (click)="toggleTest(test)"
+            >
+              {{ test }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- Section 4: Treatment Instructions & Lifestyle Advice -->
+      <section class="form-section">
+        <div class="section-title">
+          <span class="section-title__icon">🥗</span>
+          <h3 class="section-title__text">4. Dietary & Treatment Advice</h3>
+        </div>
+
+        <div class="chip-cloud">
+          @for (advice of adviceChips; track advice) {
+            <button
+              type="button"
+              class="select-chip select-chip--advice"
+              [class.select-chip--active]="selectedAdvice().includes(advice)"
+              (click)="toggleAdvice(advice)"
+            >
+              {{ advice }}
+            </button>
+          }
+        </div>
+
+        <textarea
+          class="instructions-textarea"
+          rows="2"
+          placeholder="Additional treatment notes / patient instructions..."
+          [ngModel]="customInstructions()"
+          (ngModelChange)="customInstructions.set($event)"
+        >
+        </textarea>
+      </section>
+
+      <!-- Section 5: Follow-Up Schedule -->
+      <section class="form-section">
+        <div class="section-title">
+          <span class="section-title__icon">📅</span>
+          <h3 class="section-title__text">5. Follow-Up Schedule</h3>
+        </div>
+
+        <div class="follow-up-row">
+          @for (opt of followUpOptions; track opt.days) {
+            <button
+              type="button"
+              class="follow-up-pill"
+              [class.follow-up-pill--active]="selectedFollowUpDays() === opt.days"
+              (click)="selectFollowUp(opt.days)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+
+        <div class="follow-up-calc">
+          <span>Target Review: </span>
+          <strong class="follow-up-date">{{ followUpDateCalculated() }}</strong>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. STICKY BOTTOM ACTION BAR -->
+    <footer class="drawer-footer">
+      <button type="button" class="footer-btn footer-btn--discard" (click)="closeDrawer()">
+        ✕ Discard
+      </button>
+      <button
+        type="button"
+        class="footer-btn footer-btn--save"
+        [disabled]="isSaving()"
+        (click)="saveAndComplete()"
+      >
+        @if (isSaving()) {
+          <span>Saving Notes...</span>
+        } @else {
+          <span>💾 Save Notes & Complete ➔</span>
+        }
+      </button>
+    </footer>
+  </div>
+</div>
