@@ -5,8 +5,9 @@ FROM node:22-alpine AS builder
 
 WORKDIR /usr/src/app
 
-# Install build dependencies
+# Install build dependencies (copy prisma schema first for postinstall)
 COPY package*.json ./
+COPY apps/api/prisma ./apps/api/prisma
 RUN npm ci
 
 # Copy full monorepo source
