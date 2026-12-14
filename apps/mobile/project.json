@@ -59,6 +59,16 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "aws-dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/mobile/src/environments/environment.ts",
+              "with": "apps/mobile/src/environments/environment.aws-dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all"
         }
       }
     },

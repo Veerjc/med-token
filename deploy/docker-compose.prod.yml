@@ -37,8 +37,10 @@ services:
     env_file:
       - path: .env.prod
         required: false
+      - path: .env.dev
+        required: false
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3000
       API_PREFIX: api
       REDIS_HOST: redis
