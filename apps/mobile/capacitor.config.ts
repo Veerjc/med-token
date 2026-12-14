@@ -5,7 +5,8 @@ const config: CapacitorConfig = {
   appName: 'Medical App',
   webDir: '../../dist/apps/mobile/browser',
   server: {
-    androidScheme: 'https',
+    androidScheme: 'http',
+    cleartext: true,
   },
 };
 
