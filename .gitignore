@@ -12,10 +12,12 @@ node_modules
 .env
 .env.local
 .env.dev
+.env.oci
 .env.prod
 .env.*.local
 !.env.example
 !.env.dev.example
+!.env.oci.example
 !.env.prod.example
 
 # IDEs and editors
