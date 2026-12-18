@@ -18,24 +18,22 @@
       </div>
     </header>
 
-    <!-- Shift Selector Pills -->
+    <!-- Dynamic Shift Selector Pills -->
     <div class="shift-bar">
-      <button
-        type="button"
-        class="shift-pill"
-        [class.shift-pill--active]="activeShift() === 'MORNING'"
-        (click)="setShift('MORNING')"
-      >
-        🌅 Morning Shift (09:00 – 13:00)
-      </button>
-      <button
-        type="button"
-        class="shift-pill"
-        [class.shift-pill--active]="activeShift() === 'EVENING'"
-        (click)="setShift('EVENING')"
-      >
-        🌙 Evening Shift (17:00 – 21:00)
-      </button>
+      @if (todaySessions().length === 0) {
+        <span class="shift-pill">No OPD shifts scheduled today</span>
+      } @else {
+        @for (sess of todaySessions(); track sess['id']) {
+          <button
+            type="button"
+            class="shift-pill"
+            [class.shift-pill--active]="activeSessionId() === sess['id']"
+            (click)="selectSession(sess)"
+          >
+            {{ formatSessionLabel(sess) }}
+          </button>
+        }
+      }
     </div>
 
     <!-- 1. HERO LAUNCH CONSOLE TO SCREEN D2 -->

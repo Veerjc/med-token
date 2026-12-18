@@ -47,6 +47,14 @@
         </med-status-badge>
       } @else if (status() === 'HELD') {
         <med-status-badge variant="rose" [pulse]="false"> Held (Push 5) </med-status-badge>
+      } @else if (status() === 'COMPLETED') {
+        <med-status-badge variant="emerald" [pulse]="false">
+          ✓ Consultation Completed{{
+            formattedCompletedAt() ? ' at ' + formattedCompletedAt() : ''
+          }}
+        </med-status-badge>
+      } @else if (status() === 'CANCELLED') {
+        <med-status-badge variant="muted" [pulse]="false"> Cancelled </med-status-badge>
       } @else {
         <med-status-badge variant="blue" [pulse]="true">
           Waiting in Queue ({{ tokensAhead() }} Ahead)

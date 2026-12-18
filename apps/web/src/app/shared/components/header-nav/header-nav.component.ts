@@ -10,7 +10,11 @@ import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { AuthService } from '@medical-proj/shared-data-access';
+import {
+  AppNotification,
+  AuthService,
+  NotificationCenterService,
+} from '@medical-proj/shared-data-access';
 import { ThemeService } from '@medical-proj/shared-ui';
 import { QrCodeComponent } from '../qr-code/qr-code.component';
 import { getDefaultRouteForRole } from '../../../core/guards/role.guard';
@@ -33,11 +37,13 @@ interface NavLinkItem {
 })
 export class HeaderNavComponent {
   readonly authService = inject(AuthService);
+  readonly notifCenter = inject(NotificationCenterService);
   readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly el = inject(ElementRef<HTMLElement>);
 
   readonly isMenuOpen = signal<boolean>(false);
+  readonly isNotifOpen = signal<boolean>(false);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -137,14 +143,33 @@ export class HeaderNavComponent {
   });
 
   toggleMenu(): void {
+    this.isNotifOpen.set(false);
     this.isMenuOpen.update(v => !v);
   }
 
+  toggleNotifications(): void {
+    this.isMenuOpen.set(false);
+    this.isNotifOpen.update(v => !v);
+    if (this.isNotifOpen()) {
+      this.notifCenter.requestPermission();
+      this.notifCenter.refresh();
+    }
+  }
+
+  openNotification(item: AppNotification): void {
+    this.notifCenter.markRead(item.id);
+    this.isNotifOpen.set(false);
+    if (item.route) {
+      void this.router.navigateByUrl(item.route);
+    }
+  }
+
   onDocumentClick(event: MouseEvent): void {
-    if (!this.isMenuOpen()) return;
-    const menuWrap = this.el.nativeElement.querySelector('.profile-menu-wrap');
-    if (menuWrap && !menuWrap.contains(event.target as Node)) {
+    if (!this.isMenuOpen() && !this.isNotifOpen()) return;
+    const actionsWrap = this.el.nativeElement.querySelector('.nav-actions-wrap');
+    if (actionsWrap && !actionsWrap.contains(event.target as Node)) {
       this.isMenuOpen.set(false);
+      this.isNotifOpen.set(false);
     }
   }
 

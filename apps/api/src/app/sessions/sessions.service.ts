@@ -5,9 +5,13 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { QueueGateway } from '../queue/queue.gateway';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   GetActiveSessionsQueryDto,
   OpenSessionDto,
@@ -16,10 +20,21 @@ import {
 } from './dto/session.dto';
 import { SessionStatus } from '@medical-proj/shared-models';
 
+const DEFAULT_SHIFT_TIMES: Record<string, { startTime: string; endTime: string }> = {
+  MORNING: { startTime: '09:00', endTime: '13:00' },
+  AFTERNOON: { startTime: '13:30', endTime: '16:30' },
+  EVENING: { startTime: '17:00', endTime: '21:00' },
+  NIGHT: { startTime: '21:00', endTime: '23:30' },
+};
+
 @Injectable()
 export class SessionService {
   private readonly logger = new Logger(SessionService.name);
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly queueGateway?: QueueGateway,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   /**
    * Database Failover Interceptor
@@ -97,21 +112,18 @@ export class SessionService {
       const matchedShift = doctor.schedules.find(
         s => s.dayOfWeek === dayOfWeek && s.sessionType === dto.sessionType && s.isActive,
       );
-      // 6. Determine Capacity: DTO override -> Shift capacity -> Doctor default -> 30
+      // 6. Determine Capacity & Timings: DTO override -> Shift config -> Defaults
+      const defaults = DEFAULT_SHIFT_TIMES[dto.sessionType] ?? DEFAULT_SHIFT_TIMES['MORNING'];
+      const startTime = dto.startTime ?? matchedShift?.startTime ?? defaults.startTime;
+      const endTime = dto.endTime ?? matchedShift?.endTime ?? defaults.endTime;
       const tokenCapacity =
         dto.tokenCapacity ?? matchedShift?.tokenCapacity ?? doctor.defaultTokenCapacity ?? 30;
-      // 7. Calculate 30-minute Booking Cutoff Timestamp
+      // 7. Calculate 30-minute Booking Cutoff Timestamp in IST (+05:30)
       let bookingCutoffAt: Date;
       if (dto.bookingCutoffAt) {
         bookingCutoffAt = new Date(dto.bookingCutoffAt);
-      } else if (matchedShift?.endTime) {
-        const [hours, minutes] = matchedShift.endTime.split(':').map(Number);
-        bookingCutoffAt = new Date(sessionDate);
-        bookingCutoffAt.setUTCHours(hours, minutes - 30, 0, 0);
       } else {
-        // Fallback default: 20:30 UTC of that date
-        bookingCutoffAt = new Date(sessionDate);
-        bookingCutoffAt.setUTCHours(20, 30, 0, 0);
+        bookingCutoffAt = this.computeCutoffIst(dto.date, startTime, endTime);
       }
       return await this.prisma.session.create({
         data: {
@@ -119,6 +131,8 @@ export class SessionService {
           clinicId: dto.clinicId,
           date: sessionDate,
           sessionType: dto.sessionType,
+          startTime,
+          endTime,
           status: SessionStatus.NOT_ARRIVED,
           tokenCapacity,
           bookingCutoffAt,
@@ -213,7 +227,7 @@ export class SessionService {
       if (session.status === SessionStatus.CLOSED && dto.status !== SessionStatus.CLOSED) {
         throw new BadRequestException('Cannot modify the status of an already CLOSED session');
       }
-      return await this.prisma.session.update({
+      const updated = await this.prisma.session.update({
         where: { id },
         data: {
           status: dto.status,
@@ -231,6 +245,39 @@ export class SessionService {
           },
         },
       });
+
+      this.queueGateway?.broadcastDoctorStatusChanged(updated.id, updated.doctorId, {
+        status: dto.status,
+        doctorName: updated.doctor?.user?.name || 'Doctor',
+      });
+
+      const activeTokens = await this.prisma.token.findMany({
+        where: {
+          sessionId: updated.id,
+          status: { in: ['BOOKED', 'CALLED', 'SERVING', 'ON_HOLD'] },
+          patientUserId: { not: null },
+        },
+        select: { patientUserId: true },
+      });
+      const patientUserIds = activeTokens
+        .map(t => t.patientUserId)
+        .filter((uid): uid is string => Boolean(uid));
+
+      const docName = updated.doctor?.user?.name || 'Doctor';
+      void this.notifications?.notifyUsers(patientUserIds, {
+        title: `Doctor Status Updated`,
+        message: `${docName} is now ${String(dto.status).replace(/_/g, ' ')}.`,
+        type: 'STATUS',
+        route: '/bookings',
+      });
+      void this.notifications?.notifyClinicRoles(updated.clinicId, [UserRole.RECEPTIONIST], {
+        title: `Doctor Status: ${docName}`,
+        message: `${docName} updated status to ${String(dto.status).replace(/_/g, ' ')}.`,
+        type: 'STATUS',
+        route: '/reception/roster',
+      });
+
+      return updated;
     } catch (error) {
       this.handleDbError(error, `updating status for session '${id}'`);
     }
@@ -328,7 +375,7 @@ export class SessionService {
             select: { tokens: true },
           },
         },
-        orderBy: [{ sessionType: 'asc' }],
+        orderBy: [{ startTime: 'asc' }, { sessionType: 'asc' }],
       });
     } catch (error) {
       this.handleDbError(error, 'fetching active sessions');
@@ -388,16 +435,19 @@ export class SessionService {
             openedSessions.push(existing);
             continue;
           }
-          // Calculate 30-min cutoff
-          const [hours, minutes] = shift.endTime.split(':').map(Number);
-          const bookingCutoffAt = new Date(sessionDate);
-          bookingCutoffAt.setUTCHours(hours, minutes - 30, 0, 0);
+          // Calculate 30-min cutoff in IST (+05:30)
+          const defaults = DEFAULT_SHIFT_TIMES[shift.sessionType] ?? DEFAULT_SHIFT_TIMES['MORNING'];
+          const startTime = shift.startTime || defaults.startTime;
+          const endTime = shift.endTime || defaults.endTime;
+          const bookingCutoffAt = this.computeCutoffIst(targetDateStr, startTime, endTime);
           const newSession = await this.prisma.session.create({
             data: {
               doctorId: doctor.id,
               clinicId,
               date: sessionDate,
               sessionType: shift.sessionType,
+              startTime,
+              endTime,
               status: SessionStatus.NOT_ARRIVED,
               tokenCapacity: shift.tokenCapacity ?? doctor.defaultTokenCapacity ?? 30,
               bookingCutoffAt,
@@ -411,6 +461,15 @@ export class SessionService {
     } catch (error) {
       this.handleDbError(error, `batch generating daily sessions for clinic '${clinicId}'`);
     }
+  }
+
+  private computeCutoffIst(dateStr: string, startTime: string, endTime: string): Date {
+    const endDate = new Date(`${dateStr}T${endTime}:00+05:30`);
+    if (endTime <= startTime) {
+      // Night shift crossing midnight
+      endDate.setDate(endDate.getDate() + 1);
+    }
+    return new Date(endDate.getTime() - 30 * 60_000);
   }
 }
 

@@ -10,7 +10,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DiscoveryService, AuthService } from '@medical-proj/shared-data-access';
-import { ThemeService, WaitTimePillComponent } from '@medical-proj/shared-ui';
+import {
+  getSessionTimingState,
+  ThemeService,
+  WaitTimePillComponent,
+} from '@medical-proj/shared-ui';
 
 export interface DoctorSearchResult {
   id: string;
@@ -26,6 +30,7 @@ export interface DoctorSearchResult {
   waitingCount: number;
   estimatedWaitMins: string;
   sessionStatus: 'OPD_STARTED' | 'LUNCH_BREAK' | 'NOT_ARRIVED';
+  hasUpcomingSession: boolean;
 }
 
 @Component({
@@ -121,13 +126,20 @@ export class PatientSearchComponent implements OnInit {
                 clinic?: { name?: string; clinicQrSlug?: string; city?: string };
                 sessions?: Array<{
                   status?: string;
+                  startTime?: string;
+                  endTime?: string;
                   currentServingTokenNumber?: number;
                   waitingCount?: number;
                   bookedCount?: number;
                   rollingAvgDurationSeconds?: number;
                 }>;
               }) => {
-                const activeSession = item.sessions?.[0];
+                const sessions = item.sessions ?? [];
+                const upcoming = sessions.filter(
+                  s => getSessionTimingState(s.startTime, s.endTime, s.status) !== 'ENDED',
+                );
+                const activeSession = upcoming[0] ?? sessions[0];
+                const hasUpcomingSession = upcoming.length > 0;
                 const waiting = activeSession?.waitingCount ?? activeSession?.bookedCount ?? 0;
                 const avgMins = Math.round((activeSession?.rollingAvgDurationSeconds || 600) / 60);
                 return {
@@ -142,9 +154,12 @@ export class PatientSearchComponent implements OnInit {
                   consultationFee: Number(item.consultationFee ?? 0),
                   servingToken: activeSession?.currentServingTokenNumber ?? 0,
                   waitingCount: waiting,
-                  estimatedWaitMins: activeSession ? `~${waiting * avgMins} mins` : 'No Session',
+                  estimatedWaitMins: hasUpcomingSession
+                    ? `~${waiting * avgMins} mins`
+                    : 'No OPD Today',
                   sessionStatus:
                     (activeSession?.status as DoctorSearchResult['sessionStatus']) || 'NOT_ARRIVED',
+                  hasUpcomingSession,
                 };
               },
             );

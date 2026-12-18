@@ -21,6 +21,15 @@
         </div>
       </section>
     } @else {
+      <!-- 0. Blinking Now Serving Banner -->
+      @if (status() !== 'COMPLETED' && servingToken() !== null) {
+        <div class="serving-blink-bar" aria-live="polite">
+          <span class="serving-blink-bar__dot" aria-hidden="true"></span>
+          <span>NOW SERVING:</span>
+          <strong class="serving-blink-bar__num">#{{ servingToken() }}</strong>
+        </div>
+      }
+
       <!-- 1. Giant Token Hero Card -->
       <med-token-hero-card
         [tokenNumber]="tokenNumber()"
@@ -31,17 +40,20 @@
         [doctorName]="doctorName()"
         [roomNumber]="roomNumber()"
         [clinicName]="clinicName()"
+        [completedAt]="completedAt()"
       >
       </med-token-hero-card>
 
       <!-- 2. The 1-Second Pictorial Queue Rail -->
-      <med-queue-rail
-        [servingToken]="servingToken()"
-        [myToken]="tokenNumber()"
-        [tokensAhead]="tokensAhead()"
-        [isServing]="status() === 'SERVING'"
-      >
-      </med-queue-rail>
+      @if (status() !== 'COMPLETED') {
+        <med-queue-rail
+          [servingToken]="servingToken()"
+          [myToken]="tokenNumber()"
+          [tokensAhead]="tokensAhead()"
+          [isServing]="status() === 'SERVING'"
+        >
+        </med-queue-rail>
+      }
 
       <!-- 3. Proactive Arrival Alert Card (When <= 3 Ahead) -->
       @if (isAmberAlert()) {
@@ -60,16 +72,46 @@
         </section>
       }
 
+      <!-- 3b. Consultation Completed: Get Well Soon Card -->
+      @if (status() === 'COMPLETED') {
+        <section class="get-well-card" role="status" aria-live="polite">
+          <img src="/images/get-well-soon.jpg" alt="Get Well Soon" class="get-well-card__img" />
+          <h2 class="get-well-card__title">Get Well Soon!</h2>
+          <p class="get-well-card__desc">
+            Your consultation with <strong>{{ doctorName() || 'your doctor' }}</strong> at
+            <strong>{{ clinicName() || 'the clinic' }}</strong> is complete. Wishing you a quick and
+            healthy recovery!
+          </p>
+          <a class="action-btn action-btn--rx" [routerLink]="['/rx', trackingCode()]">
+            <span>📄 View Digital Prescription</span>
+          </a>
+        </section>
+      }
+
       <!-- 4. Quick Action Buttons -->
       <div class="actions-group">
-        <a
-          class="action-btn action-btn--map"
-          [href]="clinicMapUrl()"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>📍 Get Directions to Clinic</span>
-        </a>
+        <div class="actions-row">
+          <a
+            class="action-btn action-btn--map"
+            [href]="clinicMapUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>📍 Get Directions to Clinic</span>
+          </a>
+          <button
+            type="button"
+            class="action-btn action-btn--share"
+            aria-label="Share live tracking link"
+            (click)="shareTrackingLink()"
+          >
+            <span>🔗 Share</span>
+          </button>
+        </div>
+
+        @if (shareFeedback()) {
+          <div class="share-toast" role="status">{{ shareFeedback() }}</div>
+        }
 
         @if (status() === 'WAITING' && tokenId()) {
           <button type="button" class="action-btn action-btn--cancel" (click)="cancelToken()">
@@ -84,4 +126,20 @@
       <span>🔄 Connected to WebSocket namespace <code>/queue</code></span>
     </footer>
   </div>
+
+  @if (showTurnAlarm()) {
+    <div class="turn-alarm-overlay" role="alertdialog" aria-modal="true">
+      <div class="turn-alarm-card">
+        <div class="turn-alarm-card__bell" aria-hidden="true">🔔</div>
+        <h2 class="turn-alarm-card__title">IT'S YOUR TURN!</h2>
+        <div class="turn-alarm-card__token">#{{ tokenNumber() }}</div>
+        <p class="turn-alarm-card__meta">
+          Please proceed to <strong>{{ roomNumber() }}</strong> • {{ doctorName() }}
+        </p>
+        <button type="button" class="turn-alarm-card__stop-btn" (click)="stopTurnAlarm()">
+          🛑 STOP ALARM — I'M GOING IN
+        </button>
+      </div>
+    </div>
+  }
 </main>

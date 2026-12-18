@@ -16,7 +16,7 @@
       <div class="doc-card__details">
         <h2 class="doc-card__name">{{ doctorName() }}</h2>
         <div class="doc-card__meta">🩺 {{ doctorSpecialty() }} • 🚪 {{ roomNumber() }}</div>
-        <med-status-badge variant="emerald" [pulse]="true">● In Consultation</med-status-badge>
+        <med-status-badge variant="emerald" [pulse]="true">In Consultation</med-status-badge>
       </div>
     </section>
 
@@ -30,16 +30,27 @@
       <div class="state-box">No active OPD sessions available today.</div>
       } @else {
       <div class="shift-list">
-        @for (sess of sessions(); track sess.id) {
+        @for (sess of sessions(); track sess.id; let idx = $index) {
         <button
           type="button"
           class="shift-card"
           [class.shift-card--active]="selectedSessionId() === sess.id"
+          [class.shift-card--featured]="idx === 0 && getTimingState(sess) !== 'ENDED'"
+          [class.shift-card--compact]="idx > 0 || getTimingState(sess) === 'ENDED'"
+          [disabled]="getTimingState(sess) === 'ENDED'"
           (click)="selectedSessionId.set(sess.id)"
         >
           <span class="shift-card__icon">{{ getSessionIcon(sess.sessionType) }}</span>
           <div class="shift-card__info">
-            <strong>{{ getSessionLabel(sess.sessionType) }}</strong>
+            <strong>
+              {{ getSessionLabel(sess.sessionType) }} @if (getTimingState(sess) === 'LIVE') {
+              <span class="shift-card__badge">⚡ Live Now</span>
+              } @else if (idx === 0 && getTimingState(sess) === 'UPCOMING') {
+              <span class="shift-card__badge">⚡ Upcoming</span>
+              } @else if (getTimingState(sess) === 'ENDED') {
+              <span class="shift-card__badge">Ended</span>
+              }
+            </strong>
             <span>{{ sess.startTime }} – {{ sess.endTime }}</span>
           </div>
           <span class="shift-card__check"> {{ selectedSessionId() === sess.id ? '●' : '○' }} </span>
@@ -64,6 +75,8 @@
               placeholder="98765 43210"
               [ngModel]="phone()"
               (ngModelChange)="phone.set($event)"
+              [disabled]="isPhoneLocked()"
+              [readonly]="isPhoneLocked()"
             />
           </div>
         </div>

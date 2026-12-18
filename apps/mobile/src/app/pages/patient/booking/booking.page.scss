@@ -261,3 +261,37 @@
   color: var(--med-text-muted, #64748b);
   font-size: 13px;
 }
+
+.shift-card--featured {
+  border-width: 2px;
+  border-color: var(--med-primary, #0d9488);
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.14);
+}
+
+.shift-card--compact {
+  padding: 8px 12px;
+  opacity: 0.9;
+
+  .shift-card__icon {
+    font-size: 16px;
+  }
+
+  .shift-card__info strong {
+    font-size: 12px;
+  }
+
+  .shift-card__info span {
+    font-size: 11px;
+  }
+}
+
+.shift-card__badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--med-primary-soft, #ccfbf1);
+  color: var(--med-primary, #0d9488);
+}

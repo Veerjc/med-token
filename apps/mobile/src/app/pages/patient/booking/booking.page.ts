@@ -11,13 +11,18 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent, IonSpinner } from '@ionic/angular';
 import { AuthService, DiscoveryService, TokensService } from '@medical-proj/shared-data-access';
-import { StatusBadgeComponent } from '@medical-proj/shared-ui';
+import {
+  getSessionTimingState,
+  SessionTimingState,
+  StatusBadgeComponent,
+} from '@medical-proj/shared-ui';
 
 export interface MobileDoctorSession {
   id: string;
   sessionType: string;
   startTime: string;
   endTime: string;
+  status?: string;
 }
 
 const SESSION_META: Record<string, { icon: string; label: string }> = {
@@ -58,6 +63,7 @@ export class MobilePatientBookingPage implements OnInit {
   readonly selectedSessionId = signal('');
 
   readonly phone = signal('');
+  readonly isPhoneLocked = signal(false);
   readonly patientName = signal('');
   readonly showBreakdown = signal(false);
 
@@ -72,8 +78,13 @@ export class MobilePatientBookingPage implements OnInit {
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
-    if (user?.phone) {
-      this.phone.set(user.phone.replace(/\D/g, '').slice(-10));
+    const digits = (user?.phone || '').replace(/\D/g, '').slice(-10);
+    if (digits.length === 10) {
+      this.phone.set(digits);
+      this.isPhoneLocked.set(true);
+    }
+    if (user?.name && !this.patientName()) {
+      this.patientName.set(user.name);
     }
     if (user?.name) {
       this.patientName.set(user.name);
@@ -134,11 +145,20 @@ export class MobilePatientBookingPage implements OnInit {
     this.doctorSpecialty.set(String(dept?.name || doctor['specialty'] || 'General OPD'));
     this.roomNumber.set(String(doctor['roomNumber'] || 'Room 1'));
     this.consultationFee.set(Number(doctor['consultationFee']) || 500);
-    const list = (doctor['sessions'] as MobileDoctorSession[]) ?? [];
+    const rawList = (doctor['sessions'] as MobileDoctorSession[]) ?? [];
+    const rank: Record<SessionTimingState, number> = { LIVE: 0, UPCOMING: 1, ENDED: 2 };
+    const list = [...rawList].sort((a, b) => {
+      const rDiff = rank[this.getTimingState(a)] - rank[this.getTimingState(b)];
+      if (rDiff !== 0) return rDiff;
+      return (a.startTime || '').localeCompare(b.startTime || '');
+    });
     this.sessions.set(list);
-    if (list.length > 0) {
-      this.selectedSessionId.set(list[0].id);
-    }
+    const firstActive = list.find(s => this.getTimingState(s) !== 'ENDED');
+    this.selectedSessionId.set(firstActive?.id ?? '');
+  }
+
+  getTimingState(sess: MobileDoctorSession): SessionTimingState {
+    return getSessionTimingState(sess.startTime, sess.endTime, sess.status);
   }
 
   getSessionIcon(sessionType: string): string {

@@ -10,6 +10,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueueGateway } from '../queue/queue.gateway';
+import { NotificationsService } from '../notifications/notifications.service';
+import { UserRole } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import {
   BookTokenDto,
@@ -31,6 +33,7 @@ export class TokensService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly queueGateway?: QueueGateway,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   /**
@@ -203,7 +206,7 @@ export class TokensService {
           },
           sessions: {
             where: { date: today },
-            orderBy: { sessionType: 'asc' },
+            orderBy: [{ startTime: 'asc' }, { sessionType: 'asc' }],
             include: {
               tokens: {
                 where: { status: { not: TokenStatus.CANCELLED } },
@@ -371,6 +374,18 @@ export class TokensService {
         action: 'TOKEN_BOOKED',
         tokenNumber: booked.tokenNumber,
       });
+      void this.notifications?.notifyUsers([session.doctor.userId], {
+        title: `New Token #${booked.tokenNumber} Booked`,
+        message: `${dto.patientName || 'Patient'} booked an online token.`,
+        type: 'BOOKING',
+        route: `/doctor/queue?sessionId=${dto.sessionId}`,
+      });
+      void this.notifications?.notifyClinicRoles(session.clinicId, [UserRole.RECEPTIONIST], {
+        title: `New Online Booking #${booked.tokenNumber}`,
+        message: `${dto.patientName || 'Patient'} booked with ${session.doctor.user?.name || 'Doctor'}.`,
+        type: 'BOOKING',
+        route: '/reception/roster',
+      });
       return booked;
     } catch (error) {
       this.handleDbError(error, 'booking patient token');
@@ -484,6 +499,18 @@ export class TokensService {
         sessionId: dto.sessionId,
         action: 'TOKEN_BOOKED',
         tokenNumber: booked.tokenNumber,
+      });
+      void this.notifications?.notifyUsers([session.doctor.userId], {
+        title: `New Token #${booked.tokenNumber} Booked`,
+        message: `${dto.patientName || 'Patient'} booked an online token.`,
+        type: 'BOOKING',
+        route: `/doctor/queue?sessionId=${dto.sessionId}`,
+      });
+      void this.notifications?.notifyClinicRoles(session.clinicId, [UserRole.RECEPTIONIST], {
+        title: `New Online Booking #${booked.tokenNumber}`,
+        message: `${dto.patientName || 'Patient'} booked with ${session.doctor.user?.name || 'Doctor'}.`,
+        type: 'BOOKING',
+        route: '/reception/roster',
       });
       return booked;
     } catch (error) {

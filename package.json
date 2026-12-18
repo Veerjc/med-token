@@ -1,6 +1,6 @@
 {
   "name": "@medical-proj/source",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "license": "MIT",
   "scripts": {
     "dev:all": "nx run-many -t serve -p api web mobile",
@@ -33,7 +33,11 @@
     "db:seed": "node scripts/seed-test-data.js",
     "dev:roles": "node scripts/launch-roles.mjs",
     "e2e": "playwright test",
-    "e2e:ui": "playwright test --ui"
+    "e2e:ui": "playwright test --ui",
+    "version:minor": "node scripts/bump-version.mjs minor",
+    "version:major": "node scripts/bump-version.mjs major",
+    "release:minor": "node scripts/bump-version.mjs minor --commit",
+    "release:major": "node scripts/bump-version.mjs major --commit"
   },
   "private": true,
   "devDependencies": {
@@ -100,7 +104,9 @@
     "@capacitor/android": "^8.6.0",
     "@capacitor/cli": "^8.6.0",
     "@capacitor/core": "^8.6.0",
+    "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.0",
+    "@capacitor/local-notifications": "^8.3.1",
     "@ionic/angular": "^9.0.10",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^12.0.1",

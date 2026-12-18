@@ -97,10 +97,10 @@ textarea {
 .med-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border: 1.5px solid var(--med-border, #cbd5e1);
   border-radius: 10px;
-  font-size: 14px;
+  font-size: 16px;
   background: var(--med-surface, #ffffff);
   color: var(--med-text-primary, #0f172a);
   outline: none;
@@ -114,4 +114,13 @@ textarea {
     background: var(--med-surface-elevated, #f1f5f9);
     color: var(--med-text-muted, #64748b);
   }
+}
+
+input,
+select,
+textarea,
+ion-input,
+ion-select,
+ion-textarea {
+  font-size: 16px !important;
 }

@@ -5,11 +5,13 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { SessionStatus, TokenStatus } from '@medical-proj/shared-models';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueueGateway } from './queue.gateway';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   CallTokenDto,
   CompleteCheckupDto,
@@ -25,6 +27,7 @@ export class QueueService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly queueGateway: QueueGateway,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   /**
@@ -119,6 +122,15 @@ export class QueueService {
       this.queueGateway.broadcastQueueStateUpdated(sessionId, {
         currentServingTokenNumber: dto.tokenNumber,
       });
+
+      if (updatedToken.patientUserId) {
+        void this.notifications?.notifyUsers([updatedToken.patientUserId], {
+          title: `Your Turn! Token #${dto.tokenNumber}`,
+          message: `Please proceed to the consultation room now.`,
+          type: 'TURN',
+          route: `/track/${updatedToken.universalTrackingId}`,
+        });
+      }
 
       return updatedToken;
     } catch (error) {
@@ -314,6 +326,15 @@ export class QueueService {
         currentServingTokenNumber: session.currentServingTokenNumber,
         rollingAvgDurationSeconds: result.newRollingAvgSeconds,
       });
+
+      if (result.completedToken.patientUserId) {
+        void this.notifications?.notifyUsers([result.completedToken.patientUserId], {
+          title: `Consultation Completed — Get Well Soon!`,
+          message: `Token #${dto.tokenNumber} consultation is complete. Wishing you a speedy recovery!`,
+          type: 'COMPLETED',
+          route: `/track/${result.completedToken.universalTrackingId}`,
+        });
+      }
 
       return result.completedToken;
     } catch (error) {

@@ -26,6 +26,7 @@ export class QueueSocketService {
   private socket: Socket | null = null;
   private currentSessionId: string | null = null;
   private currentDoctorId: string | null = null;
+  private currentUserId: string | null = null;
 
   /**
    * Reactive connection status signal
@@ -39,6 +40,8 @@ export class QueueSocketService {
   private readonly tokenHeldSubject = new Subject<QueueEventPayload>();
   private readonly tokenNoShowSubject = new Subject<QueueEventPayload>();
   private readonly stateUpdatedSubject = new Subject<QueueEventPayload>();
+  private readonly doctorStatusChangedSubject = new Subject<QueueEventPayload>();
+  private readonly notificationNewSubject = new Subject<Record<string, unknown>>();
   private readonly reconnectedSubject = new Subject<void>();
 
   // Public Event Observables
@@ -49,6 +52,10 @@ export class QueueSocketService {
   readonly onTokenHeld$: Observable<QueueEventPayload> = this.tokenHeldSubject.asObservable();
   readonly onTokenNoShow$: Observable<QueueEventPayload> = this.tokenNoShowSubject.asObservable();
   readonly onStateUpdated$: Observable<QueueEventPayload> = this.stateUpdatedSubject.asObservable();
+  readonly onDoctorStatusChanged$: Observable<QueueEventPayload> =
+    this.doctorStatusChangedSubject.asObservable();
+  readonly onNotificationNew$: Observable<Record<string, unknown>> =
+    this.notificationNewSubject.asObservable();
   readonly onReconnected$: Observable<void> = this.reconnectedSubject.asObservable();
 
   constructor() {
@@ -87,6 +94,9 @@ export class QueueSocketService {
       if (this.currentDoctorId) {
         this.joinDoctor(this.currentDoctorId);
       }
+      if (this.currentUserId) {
+        this.joinUser(this.currentUserId);
+      }
     });
 
     this.socket.on('disconnect', () => {
@@ -100,6 +110,8 @@ export class QueueSocketService {
     this.socket.on('queue:token_held', data => this.tokenHeldSubject.next(data));
     this.socket.on('queue:token_noshow', data => this.tokenNoShowSubject.next(data));
     this.socket.on('queue:state_updated', data => this.stateUpdatedSubject.next(data));
+    this.socket.on('doctor:status_changed', data => this.doctorStatusChangedSubject.next(data));
+    this.socket.on('notification:new', data => this.notificationNewSubject.next(data));
   }
 
   /**
@@ -116,6 +128,13 @@ export class QueueSocketService {
     this.currentDoctorId = doctorId;
     if (this.socket && this.socket.connected) {
       this.socket.emit('joinDoctor', { doctorId });
+    }
+  }
+
+  joinUser(userId: string): void {
+    this.currentUserId = userId;
+    if (this.socket && this.socket.connected) {
+      this.socket.emit('joinUser', { userId });
     }
   }
 

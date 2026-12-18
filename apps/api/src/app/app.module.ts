@@ -14,6 +14,7 @@ import { PaymentsModule } from './payments/payments.module';
 import { QueueModule } from './queue/queue.module';
 import { ConsultationsModule } from './consultations/consultations.module';
 import { UsersModule } from './users/users.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { UsersModule } from './users/users.module';
     }),
     PrismaModule,
     RedisModule,
+    NotificationsModule,
     AuthModule,
     UsersModule,
     ClinicsModule,

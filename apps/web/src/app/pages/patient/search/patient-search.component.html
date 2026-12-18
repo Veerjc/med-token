@@ -55,7 +55,7 @@
     <!-- Doctors Result Cards List -->
     <div class="doctors-list">
       @for (doc of filteredDoctors(); track doc.id) {
-        <article class="doctor-card">
+        <article class="doctor-card" [class.doctor-card--unavailable]="!doc.hasUpcomingSession">
           <!-- Card Top: Doctor Info -->
           <div class="doctor-card__top">
             <div class="doctor-card__avatar-col">
@@ -102,8 +102,13 @@
               <span class="doctor-card__fee-label">Consultation</span>
               <span class="doctor-card__fee-value">₹{{ doc.consultationFee }}</span>
             </div>
-            <button type="button" class="doctor-card__book-btn" (click)="bookDoctor(doc.slug)">
-              <span>Book Token ➔</span>
+            <button
+              type="button"
+              class="doctor-card__book-btn"
+              [disabled]="!doc.hasUpcomingSession"
+              (click)="bookDoctor(doc.slug)"
+            >
+              <span>{{ doc.hasUpcomingSession ? 'Book Token ➔' : 'No OPD Today' }}</span>
             </button>
           </div>
         </article>

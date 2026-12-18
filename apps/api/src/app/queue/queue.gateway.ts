@@ -69,6 +69,22 @@ export class QueueGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     };
   }
 
+  @SubscribeMessage('joinUser')
+  handleJoinUser(@ConnectedSocket() client: Socket, @MessageBody() data: { userId: string }) {
+    if (!data?.userId) return;
+    const room = `user:${data.userId}`;
+    client.join(room);
+    this.logger.log(`Client ${client.id} joined room: ${room}`);
+    return {
+      event: 'joinedUser',
+      data: {
+        userId: data.userId,
+        room,
+        status: 'CONNECTED',
+      },
+    };
+  }
+
   /**
    * Client leaves a specific session room.
    */
@@ -153,5 +169,19 @@ export class QueueGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
    */
   broadcastQueueStateUpdated(sessionId: string, data: Record<string, unknown>) {
     this.broadcastToSession(sessionId, 'queue:state_updated', data);
+  }
+
+  broadcastDoctorStatusChanged(sessionId: string, doctorId: string, data: Record<string, unknown>) {
+    const payload = { sessionId, doctorId, ...data, timestamp: new Date().toISOString() };
+    this.broadcastToSession(sessionId, 'doctor:status_changed', payload);
+    this.broadcastToDoctor(doctorId, 'doctor:status_changed', payload);
+  }
+
+  broadcastUserNotification(userId: string, notification: Record<string, unknown>) {
+    const room = `user:${userId}`;
+    this.server.to(room).emit('notification:new', {
+      ...notification,
+      timestamp: new Date().toISOString(),
+    });
   }
 }

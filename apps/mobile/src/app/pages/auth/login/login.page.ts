@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,7 +21,7 @@ import { getDefaultRouteForRole } from '../../../core/guards/role.guard';
   styleUrl: './login.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MobileLoginPage {
+export class MobileLoginPage implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -35,6 +42,25 @@ export class MobileLoginPage {
   });
 
   readonly isPhoneValid = computed(() => this.normalizedPhone().length === 13);
+
+  ngOnInit(): void {
+    this.resetSecretsAndRestoreIdentifier();
+  }
+
+  ionViewWillEnter(): void {
+    this.resetSecretsAndRestoreIdentifier();
+  }
+
+  private resetSecretsAndRestoreIdentifier(): void {
+    if (typeof localStorage !== 'undefined') {
+      this.email.set(localStorage.getItem('med_last_identifier') || '');
+      this.phone.set(localStorage.getItem('med_last_phone') || '');
+    }
+    this.password.set('');
+    this.otp.set('');
+    this.otpSent.set(false);
+    this.errorMessage.set(null);
+  }
 
   setMode(nextMode: 'PATIENT' | 'STAFF'): void {
     this.mode.set(nextMode);
@@ -65,6 +91,11 @@ export class MobileLoginPage {
 
     this.authService.verifyOtp(this.normalizedPhone(), this.otp().trim(), true).subscribe({
       next: res => {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('med_last_phone', this.phone().replace(/\D/g, '').slice(-10));
+        }
+        this.otp.set('');
+        this.otpSent.set(false);
         this.isLoading.set(false);
         const user = res.data?.user;
         if (user?.mustChangePassword) {
@@ -87,6 +118,10 @@ export class MobileLoginPage {
 
     this.authService.login(this.email().trim(), this.password()).subscribe({
       next: res => {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('med_last_identifier', this.email().trim());
+        }
+        this.password.set('');
         this.isLoading.set(false);
         const user = res.data?.user;
         if (user?.mustChangePassword) {

@@ -140,3 +140,124 @@
   color: var(--med-text-muted, #64748b);
   padding-left: 6px;
 }
+
+.notif-wrap {
+  position: relative;
+  margin-right: 8px;
+}
+
+.notif-bell-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--med-border, #cbd5e1);
+  background: var(--med-surface, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-popover {
+  position: fixed;
+  right: 12px;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  width: min(320px, calc(100vw - 24px));
+  max-height: 380px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--med-surface, #ffffff);
+  border: 1px solid var(--med-border, #cbd5e1);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+  z-index: 1200;
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--med-border, #e2e8f0);
+    font-size: 13px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+
+    button {
+      border: none;
+      background: transparent;
+      color: var(--med-primary, #0d9488);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  }
+
+  &__list {
+    overflow-y: auto;
+    max-height: 310px;
+  }
+}
+
+.notif-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 1px solid var(--med-border, #f1f5f9);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &--unread {
+    background: rgba(13, 148, 136, 0.08);
+    border-left: 3px solid var(--med-primary, #0d9488);
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--med-text-primary, #0f172a);
+  }
+
+  &__msg {
+    font-size: 12px;
+    color: var(--med-text-muted, #475569);
+  }
+
+  &__time {
+    font-size: 10px;
+    color: var(--med-text-muted, #94a3b8);
+  }
+}
+
+.notif-empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--med-text-muted, #64748b);
+}

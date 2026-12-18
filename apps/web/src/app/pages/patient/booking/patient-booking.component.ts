@@ -9,8 +9,13 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DiscoveryService, TokensService } from '@medical-proj/shared-data-access';
-import { ThemeService, StatusBadgeComponent } from '@medical-proj/shared-ui';
+import { AuthService, DiscoveryService, TokensService } from '@medical-proj/shared-data-access';
+import {
+  getSessionTimingState,
+  SessionTimingState,
+  StatusBadgeComponent,
+  ThemeService,
+} from '@medical-proj/shared-ui';
 
 export interface DoctorSession {
   id: string;
@@ -41,6 +46,7 @@ export class PatientBookingComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly discovery = inject(DiscoveryService);
   private readonly tokens = inject(TokensService);
+  private readonly authService = inject(AuthService);
   readonly theme = inject(ThemeService);
 
   // State Signals
@@ -63,6 +69,7 @@ export class PatientBookingComponent implements OnInit {
 
   // Form Inputs
   readonly phone = signal<string>('');
+  readonly isPhoneLocked = signal<boolean>(false);
   readonly patientName = signal<string>('');
   readonly showBreakdown = signal<boolean>(false);
 
@@ -77,6 +84,16 @@ export class PatientBookingComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const user = this.authService.currentUser();
+    const digits = (user?.phone || '').replace(/\D/g, '').slice(-10);
+    if (digits.length === 10) {
+      this.phone.set(digits);
+      this.isPhoneLocked.set(true);
+    }
+    if (user?.name && !this.patientName()) {
+      this.patientName.set(user.name);
+    }
+
     const slug = this.route.snapshot.paramMap.get('slug') || '';
     if (!slug) {
       this.isLoading.set(false);
@@ -105,8 +122,10 @@ export class PatientBookingComponent implements OnInit {
             this.roomNumber.set(doctor.roomNumber || 'Room 1');
             this.consultationFee.set(Number(doctor.consultationFee) || 500);
             if (doctor.sessions?.length) {
-              this.sessions.set(doctor.sessions);
-              this.selectedSessionId.set(doctor.sessions[0].id);
+              const sorted = this.sortSessions(doctor.sessions);
+              this.sessions.set(sorted);
+              const firstActive = sorted.find(s => this.getTimingState(s) !== 'ENDED');
+              this.selectedSessionId.set(firstActive?.id ?? '');
             }
           }
         }
@@ -127,8 +146,10 @@ export class PatientBookingComponent implements OnInit {
               this.roomNumber.set(doctor.roomNumber || 'Room 1');
               this.consultationFee.set(Number(doctor.consultationFee) || 500);
               if (doctor.sessions?.length) {
-                this.sessions.set(doctor.sessions);
-                this.selectedSessionId.set(doctor.sessions[0].id);
+                const sorted = this.sortSessions(doctor.sessions);
+                this.sessions.set(sorted);
+                const firstActive = sorted.find(s => this.getTimingState(s) !== 'ENDED');
+                this.selectedSessionId.set(firstActive?.id ?? '');
               }
             } else {
               this.errorMessage.set('Unable to load booking details for this clinic or doctor.');
@@ -146,6 +167,19 @@ export class PatientBookingComponent implements OnInit {
 
   selectSession(id: string): void {
     this.selectedSessionId.set(id);
+  }
+
+  getTimingState(sess: DoctorSession): SessionTimingState {
+    return getSessionTimingState(sess.startTime, sess.endTime, sess.status);
+  }
+
+  private sortSessions(list: DoctorSession[]): DoctorSession[] {
+    const rank: Record<SessionTimingState, number> = { LIVE: 0, UPCOMING: 1, ENDED: 2 };
+    return [...list].sort((a, b) => {
+      const rDiff = rank[this.getTimingState(a)] - rank[this.getTimingState(b)];
+      if (rDiff !== 0) return rDiff;
+      return (a.startTime || '').localeCompare(b.startTime || '');
+    });
   }
 
   getSessionIcon(sessionType: string): string {

@@ -45,6 +45,20 @@ export class OpenSessionDto {
   @Max(250, { message: 'Token capacity cannot exceed 250 tokens per session' })
   tokenCapacity?: number;
 
+  @IsOptional()
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+    message: 'startTime must be in HH:mm format (e.g. 09:30)',
+  })
+  startTime?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+    message: 'endTime must be in HH:mm format (e.g. 13:00)',
+  })
+  endTime?: string;
+
   /**
    * Optional manual override for booking cutoff timestamp (ISO 8601).
    * If omitted, the service calculates it automatically as 30 minutes before shift close.
