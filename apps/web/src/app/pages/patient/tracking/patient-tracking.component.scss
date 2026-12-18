@@ -174,6 +174,51 @@
       background-color: var(--med-rose-soft);
     }
   }
+
+  &--rx {
+    background-color: var(--med-primary, #0d9488);
+    border: 1px solid var(--med-primary, #0d9488);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+}
+
+.get-well-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 20px;
+  background-color: var(--med-surface);
+  border: 1.5px solid var(--med-primary, #0d9488);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.12);
+
+  &__img {
+    width: 100%;
+    max-width: 240px;
+    border-radius: 14px;
+    object-fit: cover;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--med-primary, #0d9488);
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--med-text-secondary, #475569);
+  }
 }
 
 .telemetry-footer {

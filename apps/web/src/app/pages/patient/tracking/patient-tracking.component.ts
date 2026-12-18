@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { QueueSocketService, TokensService } from '@medical-proj/shared-data-access';
 import {
@@ -16,12 +16,14 @@ import {
   TokenHeroCardComponent,
   QueueRailComponent,
   HeroCardState,
+  playDingDongTwice,
+  triggerDeviceVibrate,
 } from '@medical-proj/shared-ui';
 
 @Component({
   selector: 'med-patient-tracking',
   standalone: true,
-  imports: [CommonModule, TokenHeroCardComponent, QueueRailComponent],
+  imports: [CommonModule, RouterLink, TokenHeroCardComponent, QueueRailComponent],
   templateUrl: './patient-tracking.component.html',
   styleUrl: './patient-tracking.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +36,7 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
   readonly theme = inject(ThemeService);
 
   private readonly destroy$ = new Subject<void>();
-  private hasVibratedAlert = false;
+  private lastAlertedAhead: number | null = null;
 
   // State Signals
   readonly isLoading = signal<boolean>(true);
@@ -53,6 +55,7 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
   readonly clinicName = signal<string>('');
   readonly roomNumber = signal<string>('');
   readonly clinicMapUrl = signal<string>('https://maps.google.com');
+  readonly completedAt = signal<string | null>(null);
 
   // Computed Proactive Alert
   readonly isAmberAlert = computed(() => {
@@ -115,6 +118,9 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
           this.sessionId.set(sessId);
           this.tokenNumber.set(tokenObj.tokenNumber ?? data.tokenNumber ?? 0);
           this.status.set(this.mapHeroStatus(tokenObj.status || data.status));
+          this.completedAt.set(
+            tokenObj.completedAt || tokenObj.checkupCompletedAt || tokenObj.updatedAt || null,
+          );
 
           const ahead = queueState.tokensAhead ?? data.tokensAhead ?? 0;
           this.tokensAhead.set(ahead);
@@ -172,7 +178,16 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
     });
 
     // 2. Token Completed
-    this.socketService.onTokenCompleted$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+    this.socketService.onTokenCompleted$.pipe(takeUntil(this.destroy$)).subscribe(data => {
+      if (
+        (data?.tokenId && data.tokenId === this.tokenId()) ||
+        (data?.tokenNumber !== undefined && data.tokenNumber === this.tokenNumber())
+      ) {
+        this.status.set('COMPLETED');
+        this.tokensAhead.set(0);
+        this.completedAt.set(data?.timestamp || new Date().toISOString());
+        return;
+      }
       this.tokensAhead.update(c => Math.max(0, c - 1));
       this.checkVibrationAlert();
     });
@@ -192,13 +207,16 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Corner Case #3: One-shot sensory alert debounce
+   * Corner Case #3: Vibrate at each step 3 -> 2 -> 1 and play ding-dong twice at 1st
    */
   private checkVibrationAlert(): void {
-    if (this.isAmberAlert() && !this.hasVibratedAlert) {
-      this.hasVibratedAlert = true;
-      if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([200, 100, 200]);
+    const ahead = this.tokensAhead();
+    if (!this.isAmberAlert()) return;
+    if (this.lastAlertedAhead === null || ahead < this.lastAlertedAhead) {
+      this.lastAlertedAhead = ahead;
+      triggerDeviceVibrate([250, 100, 250]);
+      if (ahead === 1) {
+        playDingDongTwice();
       }
     }
   }

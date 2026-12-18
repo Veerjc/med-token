@@ -31,17 +31,20 @@
         [doctorName]="doctorName()"
         [roomNumber]="roomNumber()"
         [clinicName]="clinicName()"
+        [completedAt]="completedAt()"
       >
       </med-token-hero-card>
 
       <!-- 2. The 1-Second Pictorial Queue Rail -->
-      <med-queue-rail
-        [servingToken]="servingToken()"
-        [myToken]="tokenNumber()"
-        [tokensAhead]="tokensAhead()"
-        [isServing]="status() === 'SERVING'"
-      >
-      </med-queue-rail>
+      @if (status() !== 'COMPLETED') {
+        <med-queue-rail
+          [servingToken]="servingToken()"
+          [myToken]="tokenNumber()"
+          [tokensAhead]="tokensAhead()"
+          [isServing]="status() === 'SERVING'"
+        >
+        </med-queue-rail>
+      }
 
       <!-- 3. Proactive Arrival Alert Card (When <= 3 Ahead) -->
       @if (isAmberAlert()) {
@@ -57,6 +60,22 @@
               >. Please proceed towards <strong>{{ roomNumber() }}</strong> now.
             </p>
           </div>
+        </section>
+      }
+
+      <!-- 3b. Consultation Completed: Get Well Soon Card -->
+      @if (status() === 'COMPLETED') {
+        <section class="get-well-card" role="status" aria-live="polite">
+          <img src="/images/get-well-soon.jpg" alt="Get Well Soon" class="get-well-card__img" />
+          <h2 class="get-well-card__title">Get Well Soon!</h2>
+          <p class="get-well-card__desc">
+            Your consultation with <strong>{{ doctorName() || 'your doctor' }}</strong> at
+            <strong>{{ clinicName() || 'the clinic' }}</strong> is complete. Wishing you a quick and
+            healthy recovery!
+          </p>
+          <a class="action-btn action-btn--rx" [routerLink]="['/rx', trackingCode()]">
+            <span>📄 View Digital Prescription</span>
+          </a>
         </section>
       }
 

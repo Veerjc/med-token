@@ -54,6 +54,22 @@ export class TokenHeroCardComponent {
   readonly bookingId = input<string>('');
 
   /**
+   * ISO timestamp when consultation completed
+   */
+  readonly completedAt = input<string | null>(null);
+
+  /**
+   * Formatted completion time (e.g. '12:38 AM')
+   */
+  readonly formattedCompletedAt = computed(() => {
+    const raw = this.completedAt();
+    if (!raw) return '';
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return raw;
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  });
+
+  /**
    * Computed: Proactive 3-Patient Alert state
    */
   readonly isAmberAlert = computed(() => {

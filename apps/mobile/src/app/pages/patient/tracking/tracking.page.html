@@ -14,20 +14,38 @@
       [doctorName]="doctorName()"
       [roomNumber]="roomNumber()"
       [clinicName]="clinicName()"
+      [completedAt]="completedAt()"
     />
 
+    @if (status() !== 'COMPLETED') {
     <med-queue-rail
       [servingToken]="servingToken()"
       [myToken]="tokenNumber()"
       [tokensAhead]="tokensAhead()"
       [isServing]="status() === 'SERVING'"
     />
-
-    @if (isAmberAlert()) {
+    } @if (isAmberAlert()) {
     <div class="alert-card" role="alert">
       🔔 Your turn is approaching — {{ tokensAhead() }} ahead. Please proceed to
       <strong>{{ roomNumber() }}</strong>.
     </div>
+    } @if (status() === 'COMPLETED') {
+    <section class="get-well-card" role="status" aria-live="polite">
+      <img src="/images/get-well-soon.jpg" alt="Get Well Soon" class="get-well-card__img" />
+      <h2 class="get-well-card__title">Get Well Soon!</h2>
+      <p class="get-well-card__desc">
+        Your consultation with <strong>{{ doctorName() || 'your doctor' }}</strong> at
+        <strong>{{ clinicName() || 'the clinic' }}</strong> is complete. Wishing you a speedy
+        recovery!
+      </p>
+      <a
+        class="med-btn med-btn--primary"
+        [routerLink]="['/rx', trackingCode()]"
+        style="text-decoration: none"
+      >
+        📄 View Digital Prescription
+      </a>
+    </section>
     }
 
     <a

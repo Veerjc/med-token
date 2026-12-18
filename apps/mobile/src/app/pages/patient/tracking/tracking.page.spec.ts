@@ -38,6 +38,8 @@ describe('MobilePatientTrackingPage', () => {
         {
           provide: QueueSocketService,
           useValue: {
+            onTokenServing$: new Subject(),
+            onTokenCompleted$: new Subject(),
             onStateUpdated$: new Subject(),
             joinSession: jest.fn(),
           },
@@ -54,5 +56,26 @@ describe('MobilePatientTrackingPage', () => {
     expect(text).toContain('#9');
     expect(text).toContain('ID: tk-mxg1-123');
     expect(text).toContain('2 ahead');
+  });
+
+  it('should display Get Well Soon card when token is completed', () => {
+    const socket = TestBed.inject(QueueSocketService) as unknown as {
+      onTokenCompleted$: Subject<{ tokenId?: string; tokenNumber?: number }>;
+    };
+    socket.onTokenCompleted$.next({
+      tokenId: 't1',
+      tokenNumber: 9,
+      timestamp: '2026-12-18T00:38:00.000Z',
+    });
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Get Well Soon!');
+    expect(text).toContain('Consultation Completed at');
+    expect(fixture.nativeElement.querySelector('med-queue-rail')).toBeNull();
+    const img = fixture.nativeElement.querySelector(
+      '.get-well-card__img',
+    ) as HTMLImageElement | null;
+    expect(img?.getAttribute('src')).toBe('/images/get-well-soon.jpg');
   });
 });
