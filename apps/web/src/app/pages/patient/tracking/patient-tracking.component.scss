@@ -256,3 +256,139 @@
     box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
   }
 }
+
+.serving-blink-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--med-emerald-soft, #d1fae5);
+  border: 1.5px solid var(--med-primary, #0d9488);
+  color: var(--med-text-primary, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+  animation: serving-pulse 1.1s infinite ease-in-out;
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  &__num {
+    font-size: 18px;
+    color: var(--med-primary, #0d9488);
+  }
+}
+
+.actions-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+
+  .action-btn--map {
+    flex: 1;
+  }
+}
+
+.action-btn--share {
+  width: auto;
+  padding: 0 18px;
+  background-color: var(--med-surface);
+  border: 1px solid var(--med-border);
+  color: var(--med-text-primary);
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--med-primary);
+    color: var(--med-primary);
+  }
+}
+
+.share-toast {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--med-primary, #0d9488);
+}
+
+.turn-alarm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.turn-alarm-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 24px;
+  border-radius: 24px;
+  background: var(--med-surface, #ffffff);
+  border: 3px solid #10b981;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(16, 185, 129, 0.35);
+
+  &__bell {
+    font-size: 52px;
+    animation: serving-pulse 0.7s infinite ease-in-out;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    color: #059669;
+  }
+
+  &__token {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--med-text-primary, #0f172a);
+    line-height: 1;
+  }
+
+  &__meta {
+    margin: 0;
+    font-size: 14px;
+    color: var(--med-text-muted, #475569);
+  }
+
+  &__stop-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 16px;
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+  }
+}
+
+@keyframes serving-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.02);
+  }
+}

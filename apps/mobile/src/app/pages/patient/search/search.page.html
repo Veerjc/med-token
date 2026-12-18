@@ -72,7 +72,7 @@
     } @else {
     <div class="doc-list">
       @for (doc of filteredDoctors(); track doc.id) {
-      <article class="doc-card">
+      <article class="doc-card" [class.doc-card--unavailable]="!doc.hasUpcomingSession">
         <div class="doc-card__top">
           <div class="doc-card__avatar-col">
             <div class="doc-card__avatar">👨‍⚕️</div>
@@ -111,8 +111,13 @@
             <span class="doc-card__fee-label">Consultation</span>
             <strong class="doc-card__fee-value">₹{{ doc.fee }}</strong>
           </div>
-          <button type="button" class="doc-card__book-btn" (click)="bookDoctor(doc.slug)">
-            Book Token ➔
+          <button
+            type="button"
+            class="doc-card__book-btn"
+            [disabled]="!doc.hasUpcomingSession"
+            (click)="bookDoctor(doc.slug)"
+          >
+            {{ doc.hasUpcomingSession ? 'Book Token ➔' : 'No OPD Today' }}
           </button>
         </div>
       </article>

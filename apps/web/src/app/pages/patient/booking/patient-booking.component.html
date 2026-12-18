@@ -21,7 +21,6 @@
     <section class="doc-card">
       <div class="doc-card__avatar-wrapper">
         <div class="doc-card__avatar">👨‍⚕️</div>
-        <span class="doc-card__status-dot" aria-hidden="true"></span>
       </div>
       <div class="doc-card__details">
         <h2 class="doc-card__name">{{ doctorName() }}</h2>
@@ -29,7 +28,7 @@
           <span class="doc-card__specialty">🩺 {{ doctorSpecialty() }}</span>
           <span class="doc-card__room">🚪 {{ roomNumber() }}</span>
         </div>
-        <med-status-badge variant="emerald" [pulse]="true"> ● In Consultation </med-status-badge>
+        <med-status-badge variant="emerald" [pulse]="true"> In Consultation </med-status-badge>
       </div>
     </section>
 
@@ -37,11 +36,14 @@
     <section class="section-group">
       <h3 class="section-group__title">TODAY'S OPD SESSIONS</h3>
       <div class="shift-selector">
-        @for (sess of sessions(); track sess.id) {
+        @for (sess of sessions(); track sess.id; let idx = $index) {
           <button
             type="button"
             class="shift-card"
             [class.shift-card--active]="selectedSessionId() === sess.id"
+            [class.shift-card--featured]="idx === 0 && getTimingState(sess) !== 'ENDED'"
+            [class.shift-card--compact]="idx > 0 || getTimingState(sess) === 'ENDED'"
+            [disabled]="getTimingState(sess) === 'ENDED'"
             (click)="selectSession(sess.id)"
           >
             <div class="shift-card__icon">
@@ -50,6 +52,13 @@
             <div class="shift-card__info">
               <span class="shift-card__title">
                 {{ getSessionLabel(sess.sessionType) }}
+                @if (getTimingState(sess) === 'LIVE') {
+                  <span class="shift-card__badge">⚡ Live Now</span>
+                } @else if (idx === 0 && getTimingState(sess) === 'UPCOMING') {
+                  <span class="shift-card__badge">⚡ Upcoming</span>
+                } @else if (getTimingState(sess) === 'ENDED') {
+                  <span class="shift-card__badge">Ended</span>
+                }
               </span>
               <span class="shift-card__time">{{ sess.startTime }} – {{ sess.endTime }}</span>
             </div>
@@ -77,6 +86,8 @@
               placeholder="98765 43210"
               [ngModel]="phone()"
               (ngModelChange)="phone.set($event)"
+              [disabled]="isPhoneLocked()"
+              [readonly]="isPhoneLocked()"
               autocomplete="tel-national"
             />
           </div>

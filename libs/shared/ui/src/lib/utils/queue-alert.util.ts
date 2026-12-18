@@ -92,3 +92,60 @@ export function triggerDeviceVibrate(pattern: number | number[] = [400, 120, 400
     navigator.vibrate(pattern);
   }
 }
+
+/**
+ * Starts a continuous alarm ringtone + vibration callback loop until the returned
+ * stop function is invoked.
+ */
+export function startTurnAlarmLoop(onVibratePulse?: () => void): () => void {
+  let stopped = false;
+
+  const playAlarmBurst = () => {
+    if (stopped) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') {
+        void ctx.resume().catch(() => undefined);
+      }
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.connect(ctx.destination);
+
+      const playTone = (freq: number, offset: number, dur: number) => {
+        const start = ctx.currentTime + offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.95, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+
+      playTone(1046.5, 0.0, 0.22);
+      playTone(1318.5, 0.24, 0.22);
+      playTone(1046.5, 0.48, 0.22);
+      playTone(1318.5, 0.72, 0.32);
+    } catch {
+      // Ignore audio errors in headless environments
+    }
+  };
+
+  playAlarmBurst();
+  onVibratePulse?.();
+
+  const soundTimer = setInterval(playAlarmBurst, 1500);
+  const vibTimer = setInterval(() => {
+    if (!stopped) onVibratePulse?.();
+  }, 1200);
+
+  return () => {
+    stopped = true;
+    clearInterval(soundTimer);
+    clearInterval(vibTimer);
+  };
+}

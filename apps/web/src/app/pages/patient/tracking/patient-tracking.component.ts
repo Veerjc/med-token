@@ -17,6 +17,7 @@ import {
   QueueRailComponent,
   HeroCardState,
   playDingDongTwice,
+  startTurnAlarmLoop,
   triggerDeviceVibrate,
 } from '@medical-proj/shared-ui';
 
@@ -37,6 +38,11 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
   private lastAlertedAhead: number | null = null;
+  private alarmDismissed = false;
+  private stopAlarmFn: (() => void) | null = null;
+
+  readonly showTurnAlarm = signal<boolean>(false);
+  readonly shareFeedback = signal<string | null>(null);
 
   // State Signals
   readonly isLoading = signal<boolean>(true);
@@ -76,6 +82,7 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopTurnAlarm();
     this.socketService.leaveSession();
     this.destroy$.next();
     this.destroy$.complete();
@@ -155,7 +162,11 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
           if (sessId) {
             this.socketService.joinSession(sessId);
           }
-          this.checkVibrationAlert();
+          if (this.status() === 'SERVING') {
+            this.triggerTurnAlarmIfNeeded();
+          } else {
+            this.checkVibrationAlert();
+          }
         } else {
           this.errorMessage.set('Token tracking details not found.');
         }
@@ -173,6 +184,7 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
     this.socketService.onTokenServing$.pipe(takeUntil(this.destroy$)).subscribe(data => {
       if (data.tokenNumber === this.tokenNumber()) {
         this.status.set('SERVING');
+        this.triggerTurnAlarmIfNeeded();
       }
       this.servingToken.set(data.tokenNumber || this.servingToken());
     });
@@ -183,6 +195,7 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
         (data?.tokenId && data.tokenId === this.tokenId()) ||
         (data?.tokenNumber !== undefined && data.tokenNumber === this.tokenNumber())
       ) {
+        this.stopTurnAlarm();
         this.status.set('COMPLETED');
         this.tokensAhead.set(0);
         this.completedAt.set(data?.timestamp || new Date().toISOString());
@@ -203,6 +216,46 @@ export class PatientTrackingComponent implements OnInit, OnDestroy {
     // 4. Corner Case #1: Basement Reconnect Catch-up
     this.socketService.onReconnected$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.hydrateTokenData(this.trackingCode());
+    });
+  }
+
+  stopTurnAlarm(): void {
+    this.alarmDismissed = true;
+    this.stopAlarmFn?.();
+    this.stopAlarmFn = null;
+    this.showTurnAlarm.set(false);
+  }
+
+  async shareTrackingLink(): Promise<void> {
+    const code = this.trackingCode();
+    const url =
+      typeof window !== 'undefined' ? `${window.location.origin}/track/${code}` : `/track/${code}`;
+    const shareData = {
+      title: `MedToken #${this.tokenNumber()}`,
+      text: `Track my live OPD token #${this.tokenNumber()} with ${this.doctorName()}`,
+      url,
+    };
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        this.shareFeedback.set('✓ Tracking link copied!');
+        setTimeout(() => this.shareFeedback.set(null), 2500);
+      }
+    } catch {
+      // User cancelled share sheet
+    }
+  }
+
+  private triggerTurnAlarmIfNeeded(): void {
+    if (this.alarmDismissed || this.showTurnAlarm()) return;
+    this.showTurnAlarm.set(true);
+    this.stopAlarmFn?.();
+    this.stopAlarmFn = startTurnAlarmLoop(() => {
+      triggerDeviceVibrate([500, 200, 500]);
     });
   }
 

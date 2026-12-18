@@ -345,3 +345,15 @@
     margin: 0;
   }
 }
+
+.doctor-card--unavailable {
+  opacity: 0.58;
+  filter: grayscale(0.75);
+
+  .doctor-card__book-btn {
+    background: var(--med-border, #cbd5e1);
+    color: var(--med-text-muted, #64748b);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}

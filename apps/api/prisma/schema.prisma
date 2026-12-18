@@ -212,6 +212,7 @@ model User {
   partnerProfile    OnboardingPartner?
   tokensBooked      Token[]            @relation("PatientTokens")
   collectedPayments Payment[]          @relation("CollectedPayments")
+  notifications     Notification[]
 
   @@index([phone])
   @@index([role])
@@ -295,6 +296,8 @@ model Session {
   clinicId                  String
   date                      DateTime      @db.Date
   sessionType               SessionType
+  startTime                 String        @default("09:00") // HH:mm
+  endTime                   String        @default("13:00") // HH:mm
   status                    SessionStatus @default(NOT_ARRIVED)
   tokenCapacity             Int           @default(30) // Dynamic doctor capacity limit
   bookingCutoffAt           DateTime      // 30 mins before scheduled end
@@ -409,3 +412,20 @@ model OnboardingPartner {
   @@index([referredByPartnerId])
 }
 
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  role      UserRole
+  title     String
+  message   String
+  type      String   @default("INFO")
+  route     String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+}

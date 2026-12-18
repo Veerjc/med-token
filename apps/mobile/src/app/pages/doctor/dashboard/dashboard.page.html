@@ -17,24 +17,20 @@
       />
     </header>
 
-    <!-- 2. Shift Selector Pills -->
+    <!-- 2. Dynamic Shift Selector Pills -->
     <div class="shift-bar">
+      @if (todaySessions().length === 0) {
+      <span class="shift-pill">No OPD shifts scheduled today</span>
+      } @else { @for (sess of todaySessions(); track sess['id']) {
       <button
         type="button"
         class="shift-pill"
-        [class.shift-pill--active]="activeShift() === 'MORNING'"
-        (click)="activeShift.set('MORNING')"
+        [class.shift-pill--active]="activeSessionId() === sess['id']"
+        (click)="selectSession(sess)"
       >
-        🌅 Morning Shift (09:00 – 13:00)
+        {{ formatSessionLabel(sess) }}
       </button>
-      <button
-        type="button"
-        class="shift-pill"
-        [class.shift-pill--active]="activeShift() === 'EVENING'"
-        (click)="activeShift.set('EVENING')"
-      >
-        🌙 Evening Shift (17:00 – 21:00)
-      </button>
+      } }
     </div>
 
     <!-- 3. Live OPD Console Hero Card -->

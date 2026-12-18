@@ -58,7 +58,9 @@ export class DoctorDashboardComponent implements OnInit, OnDestroy {
   readonly doctorStatus = signal<DoctorStatus>('LUNCH_BREAK');
 
   // Shift
-  readonly activeShift = signal<'MORNING' | 'EVENING'>('MORNING');
+  readonly activeShift = signal<string>('MORNING');
+  readonly todaySessions = signal<Array<Record<string, unknown>>>([]);
+  readonly activeSessionId = signal<string>('');
 
   // Capacity Engine
   readonly bookedTokens = signal<number>(0);
@@ -140,9 +142,13 @@ export class DoctorDashboardComponent implements OnInit, OnDestroy {
           this.roomNumber.set(match.roomNumber || '');
           this.capacityLimit.set(match.dailyTokenCap ?? match.defaultTokenCapacity ?? 0);
 
-          const todaySession = match.sessions?.[0];
-          if (todaySession?.id) {
-            this.hydrateSession(todaySession);
+          const sessionsList = (match.sessions ?? []) as Array<Record<string, unknown>>;
+          if (sessionsList.length > 0) {
+            this.todaySessions.set(sessionsList);
+            const selected =
+              sessionsList.find(s => String(s['id'] ?? '') === this.activeSessionId()) ??
+              sessionsList[0];
+            this.hydrateSession(selected);
             return;
           }
         }
@@ -164,11 +170,14 @@ export class DoctorDashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: res => {
           const sessions = (res?.data ?? []) as Array<Record<string, unknown>>;
+          const doctorSessions = sessions.filter(s => {
+            const doc = s['doctor'] as { userId?: string; user?: { id?: string } } | undefined;
+            return doc?.userId === userId || doc?.user?.id === userId;
+          });
+          const listToUse = doctorSessions.length > 0 ? doctorSessions : sessions;
+          this.todaySessions.set(listToUse);
           const matched =
-            sessions.find(s => {
-              const doc = s['doctor'] as { userId?: string; user?: { id?: string } } | undefined;
-              return doc?.userId === userId || doc?.user?.id === userId;
-            }) ?? sessions[0];
+            listToUse.find(s => String(s['id'] ?? '') === this.activeSessionId()) ?? listToUse[0];
           if (matched) {
             this.hydrateSession(matched);
           }
@@ -176,10 +185,29 @@ export class DoctorDashboardComponent implements OnInit, OnDestroy {
       });
   }
 
+  selectSession(session: Record<string, unknown>): void {
+    this.hydrateSession(session);
+  }
+
+  formatSessionLabel(session: Record<string, unknown>): string {
+    const type = String(session['sessionType'] || 'MORNING').toUpperCase();
+    const map: Record<string, string> = {
+      MORNING: '☀️ Morning Shift',
+      AFTERNOON: '🌤️ Afternoon Shift',
+      EVENING: '🌅 Evening Shift',
+      NIGHT: '🌙 Night Shift',
+    };
+    const base = map[type] || `${type} Shift`;
+    const start = String(session['startTime'] || '');
+    const end = String(session['endTime'] || '');
+    return start && end ? `${base} (${start} – ${end})` : base;
+  }
+
   private hydrateSession(session: Record<string, unknown>): void {
     const sessId = String(session['id'] ?? '');
     if (!sessId) return;
 
+    this.activeSessionId.set(sessId);
     this.socketService.joinSession(sessId);
 
     if (session['tokenCapacity']) {

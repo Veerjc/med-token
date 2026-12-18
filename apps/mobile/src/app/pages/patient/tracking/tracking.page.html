@@ -4,7 +4,14 @@
     <div class="state-box"><ion-spinner name="crescent" /></div>
     } @else if (errorMessage()) {
     <div class="state-box state-box--error">{{ errorMessage() }}</div>
-    } @else {
+    } @else { @if (status() !== 'COMPLETED' && servingToken() !== null) {
+    <div class="serving-blink-bar" aria-live="polite">
+      <span class="serving-blink-bar__dot" aria-hidden="true"></span>
+      <span>NOW SERVING:</span>
+      <strong class="serving-blink-bar__num">#{{ servingToken() }}</strong>
+    </div>
+    }
+
     <med-token-hero-card
       [tokenNumber]="tokenNumber()"
       [bookingId]="trackingCode()"
@@ -48,17 +55,29 @@
     </section>
     }
 
-    <a
-      class="med-btn med-btn--outline"
-      [href]="clinicMapUrl()"
-      target="_blank"
-      rel="noopener noreferrer"
-      style="text-decoration: none"
-    >
-      📍 Get Directions to Clinic
-    </a>
+    <div class="tracking-actions-row">
+      <a
+        class="med-btn med-btn--outline"
+        [href]="clinicMapUrl()"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="text-decoration: none; flex: 1"
+      >
+        📍 Get Directions
+      </a>
+      <button
+        type="button"
+        class="med-btn med-btn--outline share-btn"
+        aria-label="Share live tracking link"
+        (click)="shareTrackingLink()"
+      >
+        🔗 Share
+      </button>
+    </div>
 
-    @if (status() === 'WAITING') {
+    @if (shareFeedback()) {
+    <div class="share-toast" role="status">{{ shareFeedback() }}</div>
+    } @if (status() === 'WAITING') {
     <button
       type="button"
       class="med-btn med-btn--danger"
@@ -67,6 +86,20 @@
     >
       {{ isCancelling() ? 'Cancelling...' : 'Cancel Token' }}
     </button>
-    } }
+    } } @if (showTurnAlarm()) {
+    <div class="turn-alarm-overlay" role="alertdialog" aria-modal="true">
+      <div class="turn-alarm-card">
+        <div class="turn-alarm-card__bell" aria-hidden="true">🔔</div>
+        <h2 class="turn-alarm-card__title">IT'S YOUR TURN!</h2>
+        <div class="turn-alarm-card__token">#{{ tokenNumber() }}</div>
+        <p class="turn-alarm-card__meta">
+          Please proceed to <strong>{{ roomNumber() }}</strong> • {{ doctorName() }}
+        </p>
+        <button type="button" class="turn-alarm-card__stop-btn" (click)="stopTurnAlarm()">
+          🛑 STOP ALARM — I'M GOING IN
+        </button>
+      </div>
+    </div>
+    }
   </div>
 </ion-content>

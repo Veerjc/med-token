@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 import { IonContent, IonSpinner } from '@ionic/angular';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { DiscoveryService } from '@medical-proj/shared-data-access';
-import { WaitTimePillComponent } from '@medical-proj/shared-ui';
+import { getSessionTimingState, WaitTimePillComponent } from '@medical-proj/shared-ui';
 
 export interface MobileSearchDoctor {
   id: string;
@@ -28,6 +28,7 @@ export interface MobileSearchDoctor {
   servingToken: number;
   waitingCount: number;
   estimatedWaitMins: number;
+  hasUpcomingSession: boolean;
 }
 
 const SPECIALTY_CHIPS = [
@@ -106,7 +107,16 @@ export class MobilePatientSearchPage implements OnInit {
           const clinic = d['clinic'] as
             { name?: string; address?: string; city?: string; clinicQrSlug?: string } | undefined;
           const sessions = (d['sessions'] as Array<Record<string, unknown>>) ?? [];
-          const activeSess = sessions[0];
+          const upcoming = sessions.filter(
+            s =>
+              getSessionTimingState(
+                s['startTime'] as string | undefined,
+                s['endTime'] as string | undefined,
+                s['status'] as string | undefined,
+              ) !== 'ENDED',
+          );
+          const hasUpcomingSession = upcoming.length > 0;
+          const activeSess = upcoming[0] ?? sessions[0];
           const rawName = String(user?.name || d['name'] || 'Attending Doctor');
           const statusRaw = String(
             activeSess?.['status'] || (sessions.length > 0 ? 'OPD_STARTED' : 'NOT_ARRIVED'),
@@ -132,6 +142,7 @@ export class MobilePatientSearchPage implements OnInit {
             servingToken: Number(activeSess?.['currentServingTokenNumber'] ?? 0),
             waitingCount,
             estimatedWaitMins: Number(activeSess?.['estimatedWaitMinutes'] ?? waitingCount * 10),
+            hasUpcomingSession,
           };
         });
         if (mapped[0]?.city) {

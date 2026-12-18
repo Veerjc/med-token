@@ -11,7 +11,11 @@ import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
-import { AuthService } from '@medical-proj/shared-data-access';
+import {
+  AppNotification,
+  AuthService,
+  NotificationCenterService,
+} from '@medical-proj/shared-data-access';
 import { ThemeService } from '@medical-proj/shared-ui';
 import { QrCodeComponent } from '../qr-code/qr-code.component';
 import { getDefaultRouteForRole } from '../../../core/guards/role.guard';
@@ -31,11 +35,13 @@ export interface MobileNavTab {
 })
 export class MobileNavComponent {
   readonly authService = inject(AuthService);
+  readonly notifCenter = inject(NotificationCenterService);
   readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly isMenuOpen = signal(false);
+  readonly isNotifOpen = signal(false);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -119,14 +125,33 @@ export class MobileNavComponent {
   );
 
   toggleMenu(): void {
+    this.isNotifOpen.set(false);
     this.isMenuOpen.update(v => !v);
+  }
+
+  toggleNotifications(): void {
+    this.isMenuOpen.set(false);
+    this.isNotifOpen.update(v => !v);
+    if (this.isNotifOpen()) {
+      this.notifCenter.requestPermission();
+      this.notifCenter.refresh();
+    }
+  }
+
+  openNotification(item: AppNotification): void {
+    this.notifCenter.markRead(item.id);
+    this.isNotifOpen.set(false);
+    if (item.route) {
+      void this.router.navigateByUrl(item.route);
+    }
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.isMenuOpen()) return;
+    if (!this.isMenuOpen() && !this.isNotifOpen()) return;
     if (!this.elementRef.nativeElement.contains(event.target as Node)) {
       this.isMenuOpen.set(false);
+      this.isNotifOpen.set(false);
     }
   }
 

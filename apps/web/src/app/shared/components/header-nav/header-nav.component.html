@@ -15,57 +15,102 @@
       </nav>
 
       @if (authService.isAuthenticated()) {
-        <div class="profile-menu-wrap">
-          <button
-            type="button"
-            class="profile-avatar-btn"
-            (click)="toggleMenu()"
-            [attr.aria-expanded]="isMenuOpen()"
-            aria-label="Open profile menu"
-          >
-            {{ userInitials() }}
-          </button>
-
-          @if (isMenuOpen()) {
-            <div class="profile-dropdown">
-              <div class="profile-meta">
-                <strong class="profile-name">{{
-                  authService.currentUser()?.name || authService.currentUser()?.email || 'User'
-                }}</strong>
-                <span class="profile-role">{{ authService.currentUser()?.role }}</span>
-              </div>
-
-              <button type="button" class="menu-item" (click)="navigateTo(manageRoute())">
-                Manage
-              </button>
-
-              <button
-                type="button"
-                class="menu-item menu-item--theme"
-                (click)="theme.toggleTheme()"
-              >
-                <span>Theme</span>
-                <span class="theme-pill">{{
-                  theme.activeMode() === 'dark' ? '🌙 Dark' : '☀️ Light'
-                }}</span>
-              </button>
-
-              @if (showBookingQr()) {
-                <div class="menu-qr-wrap">
-                  <span class="menu-qr-label">Quick Booking QR</span>
-                  <med-qr-code [slug]="qrSlug()" />
-                </div>
+        <div class="nav-actions-wrap">
+          <div class="notif-wrap">
+            <button
+              type="button"
+              class="notif-bell-btn"
+              (click)="toggleNotifications()"
+              [attr.aria-expanded]="isNotifOpen()"
+              aria-label="Open notifications"
+            >
+              <span aria-hidden="true">🔔</span>
+              @if (notifCenter.unreadCount() > 0) {
+                <span class="notif-badge">{{ notifCenter.unreadBadge() }}</span>
               }
+            </button>
 
-              <button type="button" class="menu-item" (click)="navigateTo(historyRoute())">
-                History
-              </button>
+            @if (isNotifOpen()) {
+              <div class="notif-dropdown" role="dialog" aria-label="Notifications">
+                <div class="notif-dropdown__header">
+                  <strong>Notifications ({{ notifCenter.unreadCount() }})</strong>
+                  <div class="notif-dropdown__actions">
+                    <button type="button" (click)="notifCenter.markAllRead()">Mark all</button>
+                    <button type="button" (click)="notifCenter.clearAll()">Clear</button>
+                  </div>
+                </div>
+                <div class="notif-dropdown__list">
+                  @for (item of notifCenter.notifications(); track item.id) {
+                    <button
+                      type="button"
+                      class="notif-item"
+                      [class.notif-item--unread]="!item.isRead"
+                      (click)="openNotification(item)"
+                    >
+                      <div class="notif-item__title">{{ item.title }}</div>
+                      <div class="notif-item__msg">{{ item.message }}</div>
+                      <div class="notif-item__time">{{ item.createdAt | date: 'shortTime' }}</div>
+                    </button>
+                  } @empty {
+                    <div class="notif-empty">No notifications yet.</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
 
-              <button type="button" class="menu-item menu-item--danger" (click)="signOut()">
-                Sign Out
-              </button>
-            </div>
-          }
+          <div class="profile-menu-wrap">
+            <button
+              type="button"
+              class="profile-avatar-btn"
+              (click)="toggleMenu()"
+              [attr.aria-expanded]="isMenuOpen()"
+              aria-label="Open profile menu"
+            >
+              {{ userInitials() }}
+            </button>
+
+            @if (isMenuOpen()) {
+              <div class="profile-dropdown">
+                <div class="profile-meta">
+                  <strong class="profile-name">{{
+                    authService.currentUser()?.name || authService.currentUser()?.email || 'User'
+                  }}</strong>
+                  <span class="profile-role">{{ authService.currentUser()?.role }}</span>
+                </div>
+
+                <button type="button" class="menu-item" (click)="navigateTo(manageRoute())">
+                  Manage
+                </button>
+
+                <button
+                  type="button"
+                  class="menu-item menu-item--theme"
+                  (click)="theme.toggleTheme()"
+                >
+                  <span>Theme</span>
+                  <span class="theme-pill">{{
+                    theme.activeMode() === 'dark' ? '🌙 Dark' : '☀️ Light'
+                  }}</span>
+                </button>
+
+                @if (showBookingQr()) {
+                  <div class="menu-qr-wrap">
+                    <span class="menu-qr-label">Quick Booking QR</span>
+                    <med-qr-code [slug]="qrSlug()" />
+                  </div>
+                }
+
+                <button type="button" class="menu-item" (click)="navigateTo(historyRoute())">
+                  History
+                </button>
+
+                <button type="button" class="menu-item menu-item--danger" (click)="signOut()">
+                  Sign Out
+                </button>
+              </div>
+            }
+          </div>
         </div>
       }
     </div>

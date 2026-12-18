@@ -34,7 +34,8 @@ export class MobileDoctorDashboardPage implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   readonly doctorStatus = signal<DoctorOperationalStatus>('OPD_STARTED');
-  readonly activeShift = signal<'MORNING' | 'EVENING'>('MORNING');
+  readonly activeShift = signal<string>('MORNING');
+  readonly todaySessions = signal<Array<Record<string, unknown>>>([]);
   readonly activeSessionId = signal('');
   readonly specialty = signal('General OPD');
   readonly clinicName = signal('OPD Clinic');
@@ -94,22 +95,43 @@ export class MobileDoctorDashboardPage implements OnInit, OnDestroy {
     const user = this.auth.currentUser();
     this.auth.getActiveSessions({ clinicId: user?.clinicId || undefined }).subscribe({
       next: res => {
-        const list = res.data ?? [];
-        const session = list[0];
+        const list = (res.data ?? []) as Array<Record<string, unknown>>;
+        this.todaySessions.set(list);
+        const session = list.find(s => String(s['id'] || '') === this.activeSessionId()) ?? list[0];
         if (!session) return;
-        const id = String(session['id'] || '');
-        this.activeSessionId.set(id);
-        if (session['tokenCapacity']) {
-          this.capacityLimit.set(Number(session['tokenCapacity']));
-        }
-        const clinic = session['clinic'] as { name?: string } | undefined;
-        if (clinic?.name) this.clinicName.set(clinic.name);
-        if (id) {
-          this.socket.joinSession(id);
-          this.loadTokens(id);
-        }
+        this.selectSession(session);
       },
     });
+  }
+
+  selectSession(session: Record<string, unknown>): void {
+    const id = String(session['id'] || '');
+    if (!id) return;
+    this.activeSessionId.set(id);
+    if (session['sessionType']) {
+      this.activeShift.set(String(session['sessionType']));
+    }
+    if (session['tokenCapacity']) {
+      this.capacityLimit.set(Number(session['tokenCapacity']));
+    }
+    const clinic = session['clinic'] as { name?: string } | undefined;
+    if (clinic?.name) this.clinicName.set(clinic.name);
+    this.socket.joinSession(id);
+    this.loadTokens(id);
+  }
+
+  formatSessionLabel(session: Record<string, unknown>): string {
+    const type = String(session['sessionType'] || 'MORNING').toUpperCase();
+    const map: Record<string, string> = {
+      MORNING: '☀️ Morning Shift',
+      AFTERNOON: '🌤️ Afternoon Shift',
+      EVENING: '🌅 Evening Shift',
+      NIGHT: '🌙 Night Shift',
+    };
+    const base = map[type] || `${type} Shift`;
+    const start = String(session['startTime'] || '');
+    const end = String(session['endTime'] || '');
+    return start && end ? `${base} (${start} – ${end})` : base;
   }
 
   loadTokens(sessionId: string): void {

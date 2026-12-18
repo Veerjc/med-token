@@ -1,4 +1,11 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -15,7 +22,7 @@ export type LoginMode = 'PASSWORD' | 'OTP';
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -59,6 +66,17 @@ export class LoginComponent {
     return this.phoneRegex.test(cleaned) ? null : 'Enter a valid 10-digit mobile number.';
   });
 
+  ngOnInit(): void {
+    if (typeof localStorage !== 'undefined') {
+      this.identifier.set(localStorage.getItem('med_last_identifier') || '');
+      this.phone.set(localStorage.getItem('med_last_phone') || '');
+    }
+    this.password.set('');
+    this.passwordTouched.set(false);
+    this.otpCode.set('');
+    this.otpSent.set(false);
+  }
+
   setMode(mode: LoginMode): void {
     this.loginMode.set(mode);
     this.errorMessage.set(null);
@@ -74,6 +92,11 @@ export class LoginComponent {
 
     this.authService.login(this.identifier().trim(), this.password()).subscribe({
       next: res => {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('med_last_identifier', this.identifier().trim());
+        }
+        this.password.set('');
+        this.passwordTouched.set(false);
         this.isSubmitting.set(false);
         const user = res.data?.user;
         if (user?.mustChangePassword) {
@@ -120,6 +143,11 @@ export class LoginComponent {
 
     this.authService.verifyOtp(formatted, this.otpCode().trim()).subscribe({
       next: res => {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('med_last_phone', cleaned);
+        }
+        this.otpCode.set('');
+        this.otpSent.set(false);
         this.isSubmitting.set(false);
         const role = res.data?.user?.role;
         this.router.navigate([getDefaultRouteForRole(role)]);
